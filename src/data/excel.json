@@ -1,0 +1,1080 @@
+[
+  {
+    "id": "xlookup",
+    "name": "XLOOKUP",
+    "category": "Lookup",
+    "summary": "Finds a value in one column and returns the matching value from another column. When to use it: pulling a price, name, or ID from a table. It's the modern replacement for VLOOKUP.",
+    "syntax": "=XLOOKUP(lookup_value, lookup_array, return_array, [if_not_found], [match_mode], [search_mode])",
+    "example": {
+      "description": "Find the price of the Mug",
+      "inputTable": {
+        "columns": ["Product", "Price"],
+        "rows": [
+          ["Pen", 15],
+          ["Notebook", 45],
+          ["Mug", 120],
+          ["Stapler", 80]
+        ]
+      },
+      "code": "=XLOOKUP(\"Mug\", A2:A5, B2:B5)",
+      "resultTable": {
+        "columns": ["Result"],
+        "rows": [[120]]
+      }
+    },
+    "tips": [
+      "Exact match is the default, so simple lookups need only three arguments.",
+      "Add a fourth argument to show a message instead of #N/A when nothing matches: =XLOOKUP(\"Lamp\", A2:A5, B2:B5, \"Not found\").",
+      "Unlike VLOOKUP, the return column can be to the left of the lookup column."
+    ],
+    "related": ["vlookup", "index-match", "iferror"],
+    "availability": "Microsoft 365, Excel 2021 and later, and Excel for the web. Not available in Excel 2019 or earlier."
+  },
+  {
+    "id": "vlookup",
+    "name": "VLOOKUP",
+    "category": "Lookup",
+    "summary": "Looks up a value in the first column of a table and returns a value from a column to its right. Works in every Excel version.",
+    "syntax": "=VLOOKUP(lookup_value, table_array, col_index_num, [range_lookup])",
+    "example": {
+      "description": "Find the price of product P03",
+      "inputTable": {
+        "columns": ["Code", "Product", "Price"],
+        "rows": [
+          ["P01", "Pen", 15],
+          ["P02", "Mug", 120],
+          ["P03", "Lamp", 200],
+          ["P04", "Stapler", 80]
+        ]
+      },
+      "code": "=VLOOKUP(\"P03\", A2:C5, 3, FALSE)",
+      "resultTable": {
+        "columns": ["Result"],
+        "rows": [[200]]
+      }
+    },
+    "tips": [
+      "Always end with FALSE (or 0) for an exact match. Leaving it out means approximate match, which can return wrong results on unsorted data.",
+      "col_index_num counts from the left edge of the table: 3 means the third column, Price.",
+      "VLOOKUP can't look to the left of the first column. Use XLOOKUP or INDEX + MATCH for that.",
+      "Inserting a column inside the table shifts the columns and can break the column number."
+    ],
+    "related": ["xlookup", "index-match", "iferror"]
+  },
+  {
+    "id": "index-match",
+    "name": "INDEX + MATCH",
+    "category": "Lookup",
+    "summary": "MATCH finds the position of a value in a list, and INDEX returns whatever sits at that position in another column. Works in every version and can look in any direction.",
+    "syntax": "=INDEX(return_range, MATCH(lookup_value, lookup_range, 0))",
+    "example": {
+      "description": "Find the code for Lamp (a lookup to the left)",
+      "inputTable": {
+        "columns": ["Code", "Product", "Price"],
+        "rows": [
+          ["P01", "Pen", 15],
+          ["P02", "Mug", 120],
+          ["P03", "Lamp", 200],
+          ["P04", "Stapler", 80]
+        ]
+      },
+      "code": "=INDEX(A2:A5, MATCH(\"Lamp\", B2:B5, 0))",
+      "resultTable": {
+        "columns": ["Result"],
+        "rows": [["P03"]]
+      }
+    },
+    "tips": [
+      "MATCH(\"Lamp\", B2:B5, 0) on its own returns 3: Lamp is the third item in the list.",
+      "The 0 in MATCH means exact match. Always include it for lookups.",
+      "Unlike VLOOKUP, inserting columns doesn't break it."
+    ],
+    "related": ["xlookup", "vlookup"]
+  },
+  {
+    "id": "sum",
+    "name": "SUM",
+    "category": "Math & totals",
+    "summary": "Adds up numbers. When to use it: totals for a column, a row, or any mix of cells.",
+    "syntax": "=SUM(number1, [number2], ...)",
+    "example": {
+      "description": "Total sales for the quarter",
+      "inputTable": {
+        "columns": ["Month", "Sales"],
+        "rows": [
+          ["Jan", 1200],
+          ["Feb", 950],
+          ["Mar", 1430]
+        ]
+      },
+      "code": "=SUM(B2:B4)",
+      "resultTable": {
+        "columns": ["Result"],
+        "rows": [[3580]]
+      }
+    },
+    "tips": [
+      "On Windows, select the cell below a column and press Alt + = to insert SUM automatically.",
+      "SUM ignores text and empty cells in a range.",
+      "Add several ranges at once: =SUM(B2:B4, D2:D4)."
+    ],
+    "related": ["sumif", "sumifs", "average"]
+  },
+  {
+    "id": "sumif",
+    "name": "SUMIF",
+    "category": "Math & totals",
+    "summary": "Adds up the numbers that meet one condition. When to use it: a total for one category, like sales for one region.",
+    "syntax": "=SUMIF(range, criteria, [sum_range])",
+    "example": {
+      "description": "Total sales for the North region",
+      "inputTable": {
+        "columns": ["Region", "Sales"],
+        "rows": [
+          ["North", 100],
+          ["South", 80],
+          ["North", 50],
+          ["East", 70]
+        ]
+      },
+      "code": "=SUMIF(A2:A5, \"North\", B2:B5)",
+      "resultTable": {
+        "columns": ["Result"],
+        "rows": [[150]]
+      }
+    },
+    "tips": [
+      "The criteria can be a comparison in quotes: =SUMIF(B2:B5, \">75\") adds only sales over 75.",
+      "Point the criteria at a cell instead of typing it: =SUMIF(A2:A5, D2, B2:B5).",
+      "For more than one condition, use SUMIFS."
+    ],
+    "related": ["sumifs", "countif", "sum"]
+  },
+  {
+    "id": "sumifs",
+    "name": "SUMIFS",
+    "category": "Math & totals",
+    "summary": "Adds up the numbers that meet several conditions at once. When to use it: totals for one region and one product, a date range, and so on.",
+    "syntax": "=SUMIFS(sum_range, criteria_range1, criteria1, [criteria_range2, criteria2], ...)",
+    "example": {
+      "description": "Pen sales in the North",
+      "inputTable": {
+        "columns": ["Region", "Product", "Sales"],
+        "rows": [
+          ["North", "Pen", 100],
+          ["South", "Pen", 80],
+          ["North", "Mug", 60],
+          ["North", "Pen", 40],
+          ["South", "Mug", 70]
+        ]
+      },
+      "code": "=SUMIFS(C2:C6, A2:A6, \"North\", B2:B6, \"Pen\")",
+      "resultTable": {
+        "columns": ["Result"],
+        "rows": [[140]]
+      }
+    },
+    "tips": [
+      "In SUMIFS the range to add comes first; in SUMIF it comes last. They're easy to mix up.",
+      "Every condition must be true for a row to count. For \"this OR that\", add two SUMIFS together.",
+      "For a date range with dates in column D: =SUMIFS(C2:C6, D2:D6, \">=\"&DATE(2026,1,1), D2:D6, \"<\"&DATE(2026,2,1))."
+    ],
+    "related": ["sumif", "countifs", "averageifs"]
+  },
+  {
+    "id": "average",
+    "name": "AVERAGE",
+    "category": "Math & totals",
+    "summary": "Calculates the average (mean) of numbers. Empty cells and text are ignored, but zeros count.",
+    "syntax": "=AVERAGE(number1, [number2], ...)",
+    "example": {
+      "description": "Average score when one cell is empty",
+      "inputTable": {
+        "columns": ["Student", "Score"],
+        "rows": [
+          ["Ana", 80],
+          ["Ben", 90],
+          ["Carla", null],
+          ["Dan", 70]
+        ]
+      },
+      "code": "=AVERAGE(B2:B5)",
+      "resultTable": {
+        "columns": ["Result"],
+        "rows": [[80]]
+      }
+    },
+    "tips": [
+      "Carla's empty cell is skipped, so the average is 240 / 3 = 80. A 0 in that cell would count and lower it to 60.",
+      "Round the result: =ROUND(AVERAGE(B2:B5), 1).",
+      "MEDIAN gives the middle value, which isn't pulled around by a few very large or small numbers."
+    ],
+    "related": ["averageifs", "round", "sum"]
+  },
+  {
+    "id": "averageifs",
+    "name": "AVERAGEIFS",
+    "category": "Math & totals",
+    "summary": "Averages the numbers that meet one or more conditions.",
+    "syntax": "=AVERAGEIFS(average_range, criteria_range1, criteria1, [criteria_range2, criteria2], ...)",
+    "example": {
+      "description": "Average North sale, counting only sales over 50",
+      "inputTable": {
+        "columns": ["Region", "Sales"],
+        "rows": [
+          ["North", 100],
+          ["South", 80],
+          ["North", 50],
+          ["South", 60],
+          ["North", 90]
+        ]
+      },
+      "code": "=AVERAGEIFS(B2:B6, A2:A6, \"North\", B2:B6, \">50\")",
+      "resultTable": {
+        "columns": ["Result"],
+        "rows": [[95]]
+      }
+    },
+    "tips": [
+      "Only 100 and 90 pass both conditions (50 isn't over 50), so the result is 95.",
+      "If no cells match, the result is #DIV/0!. Wrap it in IFERROR to show something friendlier.",
+      "AVERAGEIF (without the S) takes a single condition, but AVERAGEIFS works for one condition too."
+    ],
+    "related": ["average", "sumifs", "iferror"]
+  },
+  {
+    "id": "min-max",
+    "name": "MIN / MAX",
+    "category": "Math & totals",
+    "summary": "Return the smallest or the largest number in a range.",
+    "syntax": "=MIN(number1, [number2], ...)\n=MAX(number1, [number2], ...)",
+    "example": {
+      "description": "Cheapest and most expensive price",
+      "inputTable": {
+        "columns": ["Product", "Price"],
+        "rows": [
+          ["Pen", 15],
+          ["Mug", 120],
+          ["Lamp", 200],
+          ["Stapler", 80]
+        ]
+      },
+      "code": "=MIN(B2:B5)\n=MAX(B2:B5)",
+      "resultTable": {
+        "columns": ["Formula", "Result"],
+        "rows": [
+          ["=MIN(B2:B5)", 15],
+          ["=MAX(B2:B5)", 200]
+        ]
+      }
+    },
+    "tips": [
+      "Find which product has the top price: =XLOOKUP(MAX(B2:B5), B2:B5, A2:A5) returns Lamp.",
+      "MINIFS and MAXIFS add conditions, like the highest sale in one region (Excel 2019 and later)."
+    ],
+    "related": ["average", "xlookup", "sort"]
+  },
+  {
+    "id": "round",
+    "name": "ROUND",
+    "category": "Math & totals",
+    "summary": "Rounds a number to a given number of decimal places. When to use it: tidying results like averages and percentages.",
+    "syntax": "=ROUND(number, num_digits)",
+    "example": {
+      "description": "Round to 2 decimals, to a whole number, and to the nearest hundred",
+      "inputTable": {
+        "columns": ["Value"],
+        "rows": [[3.14159], [2.5], [1234.567]]
+      },
+      "code": "=ROUND(A2, 2)\n=ROUND(A3, 0)\n=ROUND(A4, -2)",
+      "resultTable": {
+        "columns": ["Formula", "Result"],
+        "rows": [
+          ["=ROUND(A2, 2)", 3.14],
+          ["=ROUND(A3, 0)", 3],
+          ["=ROUND(A4, -2)", 1200]
+        ]
+      }
+    },
+    "tips": [
+      "Negative digits round to the left of the decimal point: -2 rounds to the nearest hundred.",
+      "ROUNDUP and ROUNDDOWN always round in one direction.",
+      "Formatting a cell to show fewer decimals only changes how it looks. ROUND changes the actual value."
+    ],
+    "related": ["average", "sum"]
+  },
+  {
+    "id": "count",
+    "name": "COUNT",
+    "category": "Counting",
+    "summary": "Counts the cells that contain numbers. Text and empty cells are not counted.",
+    "syntax": "=COUNT(value1, [value2], ...)",
+    "example": {
+      "description": "How many students have a numeric score?",
+      "inputTable": {
+        "columns": ["Student", "Score"],
+        "rows": [
+          ["Ana", 82],
+          ["Ben", "absent"],
+          ["Carla", 91],
+          ["Dan", null],
+          ["Eve", 75]
+        ]
+      },
+      "code": "=COUNT(B2:B6)",
+      "resultTable": {
+        "columns": ["Result"],
+        "rows": [[3]]
+      }
+    },
+    "tips": [
+      "To count every non-empty cell, including text like \"absent\", use COUNTA.",
+      "Dates are stored as numbers in Excel, so COUNT counts them too."
+    ],
+    "related": ["counta", "countblank", "countif"]
+  },
+  {
+    "id": "counta",
+    "name": "COUNTA",
+    "category": "Counting",
+    "summary": "Counts the cells that aren't empty: numbers, text, errors, anything.",
+    "syntax": "=COUNTA(value1, [value2], ...)",
+    "example": {
+      "description": "How many students have something entered?",
+      "inputTable": {
+        "columns": ["Student", "Score"],
+        "rows": [
+          ["Ana", 82],
+          ["Ben", "absent"],
+          ["Carla", 91],
+          ["Dan", null],
+          ["Eve", 75]
+        ]
+      },
+      "code": "=COUNTA(B2:B6)",
+      "resultTable": {
+        "columns": ["Result"],
+        "rows": [[4]]
+      }
+    },
+    "tips": [
+      "A cell containing a formula that returns \"\" (empty text) looks blank, but COUNTA still counts it.",
+      "Count the entries in a list: =COUNTA(A2:A100) counts the filled cells."
+    ],
+    "related": ["count", "countblank"]
+  },
+  {
+    "id": "countif",
+    "name": "COUNTIF",
+    "category": "Counting",
+    "summary": "Counts the cells that meet one condition. When to use it: how many orders came from one region, how many scores passed, and so on.",
+    "syntax": "=COUNTIF(range, criteria)",
+    "example": {
+      "description": "How many scores are 75 or higher?",
+      "inputTable": {
+        "columns": ["Student", "Score"],
+        "rows": [
+          ["Ana", 82],
+          ["Ben", 68],
+          ["Carla", 91],
+          ["Dan", 75],
+          ["Eve", 59]
+        ]
+      },
+      "code": "=COUNTIF(B2:B6, \">=75\")",
+      "resultTable": {
+        "columns": ["Result"],
+        "rows": [[3]]
+      }
+    },
+    "tips": [
+      "Text criteria aren't case-sensitive: \"north\" also counts \"North\".",
+      "Use * as a wildcard for partial matches: \"*phone*\" counts any cell containing \"phone\".",
+      "For more than one condition, use COUNTIFS."
+    ],
+    "related": ["countifs", "sumif", "count"]
+  },
+  {
+    "id": "countifs",
+    "name": "COUNTIFS",
+    "category": "Counting",
+    "summary": "Counts the rows that meet several conditions at once.",
+    "syntax": "=COUNTIFS(criteria_range1, criteria1, [criteria_range2, criteria2], ...)",
+    "example": {
+      "description": "How many North orders are paid?",
+      "inputTable": {
+        "columns": ["Region", "Status"],
+        "rows": [
+          ["North", "Paid"],
+          ["South", "Paid"],
+          ["North", "Unpaid"],
+          ["North", "Paid"],
+          ["South", "Unpaid"]
+        ]
+      },
+      "code": "=COUNTIFS(A2:A6, \"North\", B2:B6, \"Paid\")",
+      "resultTable": {
+        "columns": ["Result"],
+        "rows": [[2]]
+      }
+    },
+    "tips": [
+      "Every condition must be true for a row to count.",
+      "Use the same range twice for a number range: =COUNTIFS(C2:C6, \">=50\", C2:C6, \"<100\")."
+    ],
+    "related": ["countif", "sumifs"]
+  },
+  {
+    "id": "countblank",
+    "name": "COUNTBLANK",
+    "category": "Counting",
+    "summary": "Counts the empty cells in a range. When to use it: checking for missing data.",
+    "syntax": "=COUNTBLANK(range)",
+    "example": {
+      "description": "How many customers are missing an email?",
+      "inputTable": {
+        "columns": ["Name", "Email"],
+        "rows": [
+          ["Ana", "ana@example.com"],
+          ["Ben", null],
+          ["Carla", "carla@example.com"],
+          ["Dan", null]
+        ]
+      },
+      "code": "=COUNTBLANK(B2:B5)",
+      "resultTable": {
+        "columns": ["Result"],
+        "rows": [[2]]
+      }
+    },
+    "tips": [
+      "Cells with formulas that return \"\" (empty text) also count as blank.",
+      "Cells containing 0 are not blank."
+    ],
+    "related": ["counta", "count", "if"]
+  },
+  {
+    "id": "if",
+    "name": "IF",
+    "category": "Logic",
+    "summary": "Checks a condition and returns one value if it's TRUE and another if it's FALSE. When to use it: labeling rows, like Pass/Fail or High/Low.",
+    "syntax": "=IF(logical_test, value_if_true, value_if_false)",
+    "example": {
+      "description": "Label each score Pass (75 or higher) or Fail. Enter the formula in C2, then fill it down.",
+      "inputTable": {
+        "columns": ["Student", "Score"],
+        "rows": [
+          ["Ana", 82],
+          ["Ben", 68],
+          ["Carla", 91],
+          ["Dan", 75]
+        ]
+      },
+      "code": "=IF(B2>=75, \"Pass\", \"Fail\")",
+      "resultTable": {
+        "columns": ["Student", "Score", "Result"],
+        "rows": [
+          ["Ana", 82, "Pass"],
+          ["Ben", 68, "Fail"],
+          ["Carla", 91, "Pass"],
+          ["Dan", 75, "Pass"]
+        ]
+      }
+    },
+    "tips": [
+      "Put text results in double quotes; numbers don't need them.",
+      "Combine with AND or OR to test more than one thing: =IF(AND(B2>=75, B2<=100), \"Pass\", \"Check\").",
+      "For several conditions, IFS is easier to read than IFs nested inside each other."
+    ],
+    "related": ["ifs", "and-or", "iferror"]
+  },
+  {
+    "id": "ifs",
+    "name": "IFS",
+    "category": "Logic",
+    "summary": "Checks several conditions in order and returns the result for the first one that's TRUE. Easier to read than IFs nested inside each other.",
+    "syntax": "=IFS(condition1, value1, [condition2, value2], ...)",
+    "example": {
+      "description": "Turn scores into letter grades. Enter the formula in C2, then fill it down.",
+      "inputTable": {
+        "columns": ["Student", "Score"],
+        "rows": [
+          ["Ana", 92],
+          ["Ben", 78],
+          ["Carla", 85],
+          ["Dan", 64]
+        ]
+      },
+      "code": "=IFS(B2>=90, \"A\", B2>=80, \"B\", B2>=70, \"C\", TRUE, \"F\")",
+      "resultTable": {
+        "columns": ["Student", "Score", "Grade"],
+        "rows": [
+          ["Ana", 92, "A"],
+          ["Ben", 78, "C"],
+          ["Carla", 85, "B"],
+          ["Dan", 64, "F"]
+        ]
+      }
+    },
+    "tips": [
+      "Order matters: the first TRUE condition wins, so check the highest score first.",
+      "End with TRUE, \"value\" as a catch-all. Without it, a score that matches nothing returns #N/A."
+    ],
+    "related": ["if", "and-or"],
+    "availability": "Microsoft 365, Excel 2019 and later, and Excel for the web. Not available in Excel 2016 or earlier."
+  },
+  {
+    "id": "and-or",
+    "name": "AND / OR",
+    "category": "Logic",
+    "summary": "AND returns TRUE only if every condition is true; OR returns TRUE if at least one is. They're usually used inside IF.",
+    "syntax": "=AND(logical1, [logical2], ...)\n=OR(logical1, [logical2], ...)",
+    "example": {
+      "description": "Bonus if sales are over 100 AND the rating is at least 4. Enter the formula in D2, then fill it down.",
+      "inputTable": {
+        "columns": ["Name", "Sales", "Rating"],
+        "rows": [
+          ["Ana", 120, 5],
+          ["Ben", 90, 5],
+          ["Carla", 150, 3],
+          ["Dan", 110, 4]
+        ]
+      },
+      "code": "=IF(AND(B2>100, C2>=4), \"Bonus\", \"No\")",
+      "resultTable": {
+        "columns": ["Name", "Sales", "Rating", "Result"],
+        "rows": [
+          ["Ana", 120, 5, "Bonus"],
+          ["Ben", 90, 5, "No"],
+          ["Carla", 150, 3, "No"],
+          ["Dan", 110, 4, "Bonus"]
+        ]
+      }
+    },
+    "tips": [
+      "With OR instead of AND, meeting either condition is enough, so all four would get a bonus.",
+      "NOT reverses a result: =NOT(B2>100) is TRUE when sales are 100 or less."
+    ],
+    "related": ["if", "ifs", "filter"]
+  },
+  {
+    "id": "iferror",
+    "name": "IFERROR",
+    "category": "Logic",
+    "summary": "Returns a value you choose when a formula results in an error (#N/A, #DIV/0!, and so on). Otherwise it returns the formula's normal result.",
+    "syntax": "=IFERROR(value, value_if_error)",
+    "example": {
+      "description": "Price per unit, without #DIV/0! errors. Enter the formula in D2, then fill it down.",
+      "inputTable": {
+        "columns": ["Item", "Total", "Units"],
+        "rows": [
+          ["Pens", 30, 10],
+          ["Mugs", 240, 0],
+          ["Lamps", 400, 2]
+        ]
+      },
+      "code": "=IFERROR(B2/C2, \"n/a\")",
+      "resultTable": {
+        "columns": ["Item", "Per unit"],
+        "rows": [
+          ["Pens", 3],
+          ["Mugs", "n/a"],
+          ["Lamps", 200]
+        ]
+      }
+    },
+    "tips": [
+      "Common with lookups: =IFERROR(VLOOKUP(E2, A2:C5, 3, FALSE), \"Not found\").",
+      "It hides every error, including mistakes in your own formula. IFNA catches only #N/A, the \"not found\" error from lookups."
+    ],
+    "related": ["if", "vlookup", "xlookup"]
+  },
+  {
+    "id": "trim",
+    "name": "TRIM",
+    "category": "Text",
+    "summary": "Removes extra spaces from text: all spaces at the start and end, and repeated spaces between words become one. When to use it: cleaning imported data before lookups or comparisons.",
+    "syntax": "=TRIM(text)",
+    "example": {
+      "description": "Clean up names with extra spaces. Enter the formula in B2, then fill it down.",
+      "inputTable": {
+        "columns": ["Name"],
+        "rows": [["  Ana Cruz"], ["Ben   Reyes  "], ["Carla Lim"]]
+      },
+      "code": "=TRIM(A2)",
+      "resultTable": {
+        "columns": ["Cleaned"],
+        "rows": [["Ana Cruz"], ["Ben Reyes"], ["Carla Lim"]]
+      }
+    },
+    "tips": [
+      "If a lookup fails for no visible reason, extra spaces are a common cause. Wrap the value in TRIM.",
+      "TRIM doesn't remove non-breaking spaces (common in text copied from web pages). For those, use =TRIM(SUBSTITUTE(A2, CHAR(160), \" \"))."
+    ],
+    "related": ["substitute", "len", "remove-duplicates"]
+  },
+  {
+    "id": "left-right-mid",
+    "name": "LEFT / RIGHT / MID",
+    "category": "Text",
+    "summary": "Extract characters from the start (LEFT), the end (RIGHT), or the middle (MID) of text.",
+    "syntax": "=LEFT(text, [num_chars])\n=RIGHT(text, [num_chars])\n=MID(text, start_num, num_chars)",
+    "example": {
+      "description": "Split a product code into its parts",
+      "inputTable": {
+        "columns": ["SKU"],
+        "rows": [["MNL-1042-R"]]
+      },
+      "code": "=LEFT(A2, 3)\n=MID(A2, 5, 4)\n=RIGHT(A2, 1)",
+      "resultTable": {
+        "columns": ["Formula", "Result"],
+        "rows": [
+          ["=LEFT(A2, 3)", "MNL"],
+          ["=MID(A2, 5, 4)", "1042"],
+          ["=RIGHT(A2, 1)", "R"]
+        ]
+      }
+    },
+    "tips": [
+      "Positions start at 1: MID(A2, 5, 4) starts at the 5th character and takes 4.",
+      "The results are text, even when they look like numbers. Wrap them in VALUE() to get a number: =VALUE(MID(A2, 5, 4)).",
+      "For text split by a symbol like \"-\", Data → Text to Columns can be quicker."
+    ],
+    "related": ["len", "substitute", "concat"]
+  },
+  {
+    "id": "len",
+    "name": "LEN",
+    "category": "Text",
+    "summary": "Counts the characters in a text value, including spaces.",
+    "syntax": "=LEN(text)",
+    "example": {
+      "description": "Spot postal codes that aren't 4 digits. Enter the formula in C2, then fill it down.",
+      "inputTable": {
+        "columns": ["Customer", "Postal code"],
+        "rows": [
+          ["Ana", 1000],
+          ["Ben", 600],
+          ["Carla", 8000],
+          ["Dan", 12345]
+        ]
+      },
+      "code": "=LEN(B2)",
+      "resultTable": {
+        "columns": ["Customer", "Postal code", "Length"],
+        "rows": [
+          ["Ana", 1000, 4],
+          ["Ben", 600, 3],
+          ["Carla", 8000, 4],
+          ["Dan", 12345, 5]
+        ]
+      }
+    },
+    "tips": [
+      "Spaces count: LEN(\"  Ana\") is 5. Use LEN(TRIM(A2)) to ignore extra spaces.",
+      "Flag problems directly: =IF(LEN(B2)<>4, \"Check\", \"OK\")."
+    ],
+    "related": ["trim", "left-right-mid", "if"]
+  },
+  {
+    "id": "upper-lower-proper",
+    "name": "UPPER / LOWER / PROPER",
+    "category": "Text",
+    "summary": "Change text to ALL CAPS, all lowercase, or Proper Case (a capital at the start of each word).",
+    "syntax": "=UPPER(text)\n=LOWER(text)\n=PROPER(text)",
+    "example": {
+      "description": "Fix a name typed with the wrong capitals",
+      "inputTable": {
+        "columns": ["Name"],
+        "rows": [["aNA cRUZ"]]
+      },
+      "code": "=UPPER(A2)\n=LOWER(A2)\n=PROPER(A2)",
+      "resultTable": {
+        "columns": ["Formula", "Result"],
+        "rows": [
+          ["=UPPER(A2)", "ANA CRUZ"],
+          ["=LOWER(A2)", "ana cruz"],
+          ["=PROPER(A2)", "Ana Cruz"]
+        ]
+      }
+    },
+    "tips": [
+      "PROPER capitalizes any letter that follows a non-letter, so \"o'neil\" becomes \"O'Neil\", but \"mcdonald\" becomes \"Mcdonald\".",
+      "Excel's comparisons (=, COUNTIF, XLOOKUP) already ignore case, so you rarely need these just to make matches work."
+    ],
+    "related": ["trim", "substitute"]
+  },
+  {
+    "id": "concat",
+    "name": "CONCAT and &",
+    "category": "Text",
+    "summary": "Join text from several cells into one. The & operator does the same and works in every version.",
+    "syntax": "=CONCAT(text1, [text2], ...)\n=text1 & text2",
+    "example": {
+      "description": "Build full names. Enter the formula in C2, then fill it down.",
+      "inputTable": {
+        "columns": ["First", "Last"],
+        "rows": [
+          ["Ana", "Cruz"],
+          ["Ben", "Reyes"]
+        ]
+      },
+      "code": "=CONCAT(A2, \" \", B2)",
+      "resultTable": {
+        "columns": ["First", "Last", "Full name"],
+        "rows": [
+          ["Ana", "Cruz", "Ana Cruz"],
+          ["Ben", "Reyes", "Ben Reyes"]
+        ]
+      }
+    },
+    "tips": [
+      "=A2&\" \"&B2 gives the same result and works in every Excel version.",
+      "CONCATENATE is the older name, still available for compatibility.",
+      "To join a whole range with a separator, use TEXTJOIN."
+    ],
+    "related": ["textjoin", "text", "left-right-mid"],
+    "availability": "CONCAT needs Microsoft 365, Excel 2019 and later, or Excel for the web. In older versions, use & or CONCATENATE."
+  },
+  {
+    "id": "textjoin",
+    "name": "TEXTJOIN",
+    "category": "Text",
+    "summary": "Joins text from many cells with a separator you choose, and can skip empty cells.",
+    "syntax": "=TEXTJOIN(delimiter, ignore_empty, text1, [text2], ...)",
+    "example": {
+      "description": "Combine a list of tags into one cell",
+      "inputTable": {
+        "columns": ["Tag"],
+        "rows": [["Red"], [null], ["Blue"], ["Green"]]
+      },
+      "code": "=TEXTJOIN(\", \", TRUE, A2:A5)",
+      "resultTable": {
+        "columns": ["Result"],
+        "rows": [["Red, Blue, Green"]]
+      }
+    },
+    "tips": [
+      "With ignore_empty set to FALSE, the empty cell leaves a double separator: \"Red, , Blue, Green\".",
+      "For two or three cells, & is simpler: =A2&\", \"&A3."
+    ],
+    "related": ["concat", "unique"],
+    "availability": "Microsoft 365, Excel 2019 and later, and Excel for the web. Not available in Excel 2016 or earlier."
+  },
+  {
+    "id": "substitute",
+    "name": "SUBSTITUTE",
+    "category": "Text",
+    "summary": "Replaces specific text with other text. When to use it: removing dashes, fixing a repeated typo, or swapping separators.",
+    "syntax": "=SUBSTITUTE(text, old_text, new_text, [instance_num])",
+    "example": {
+      "description": "Remove the dashes from phone numbers. Enter the formula in B2, then fill it down.",
+      "inputTable": {
+        "columns": ["Phone"],
+        "rows": [["555-0101"], ["555-0202"]]
+      },
+      "code": "=SUBSTITUTE(A2, \"-\", \"\")",
+      "resultTable": {
+        "columns": ["Phone", "Digits only"],
+        "rows": [
+          ["555-0101", "5550101"],
+          ["555-0202", "5550202"]
+        ]
+      }
+    },
+    "tips": [
+      "Use \"\" (empty text) as new_text to delete characters.",
+      "SUBSTITUTE is case-sensitive: =SUBSTITUTE(\"Apple\", \"a\", \"o\") leaves the capital A alone.",
+      "instance_num replaces just one occurrence: =SUBSTITUTE(A2, \"-\", \"\", 2) removes only the second dash."
+    ],
+    "related": ["trim", "left-right-mid", "upper-lower-proper"]
+  },
+  {
+    "id": "today",
+    "name": "TODAY",
+    "category": "Dates",
+    "summary": "Returns today's date. It updates automatically every time the workbook recalculates.",
+    "syntax": "=TODAY()",
+    "example": {
+      "description": "Days left until each deadline, as if today were 1 December 2026. Enter the formula in C2, then fill it down.",
+      "inputTable": {
+        "columns": ["Task", "Deadline"],
+        "rows": [
+          ["Report", "2026-12-15"],
+          ["Invoice", "2026-12-03"],
+          ["Audit", "2027-01-10"]
+        ]
+      },
+      "code": "=B2-TODAY()",
+      "resultTable": {
+        "columns": ["Task", "Days left"],
+        "rows": [
+          ["Report", 14],
+          ["Invoice", 2],
+          ["Audit", 40]
+        ]
+      }
+    },
+    "tips": [
+      "Excel stores dates as numbers of days, so subtracting one date from another gives the days between them.",
+      "If the result looks like a date, change the cell's format to General or Number.",
+      "NOW() returns the date and the current time. On Windows, Ctrl + ; types today's date as a fixed value that won't change."
+    ],
+    "related": ["datedif", "eomonth", "text"]
+  },
+  {
+    "id": "datedif",
+    "name": "DATEDIF",
+    "category": "Dates",
+    "summary": "Calculates the time between two dates in complete years, months, or days. When to use it: ages and years of service.",
+    "syntax": "=DATEDIF(start_date, end_date, unit)",
+    "example": {
+      "description": "Full years of service as of 1 December 2026. Enter the formula in C2, then fill it down.",
+      "inputTable": {
+        "columns": ["Name", "Start date"],
+        "rows": [
+          ["Ana", "2019-06-01"],
+          ["Ben", "2023-02-15"],
+          ["Carla", "2010-11-30"]
+        ]
+      },
+      "code": "=DATEDIF(B2, DATE(2026, 12, 1), \"Y\")",
+      "resultTable": {
+        "columns": ["Name", "Years"],
+        "rows": [
+          ["Ana", 7],
+          ["Ben", 3],
+          ["Carla", 16]
+        ]
+      }
+    },
+    "tips": [
+      "Units: \"Y\" for complete years, \"M\" for complete months, \"D\" for days, \"YM\" for the months left over after the full years.",
+      "Use TODAY() as the end date for a current age: =DATEDIF(B2, TODAY(), \"Y\").",
+      "The start date must come before the end date, or you get #NUM!.",
+      "Excel doesn't suggest DATEDIF as you type (it's kept for compatibility with older spreadsheets), but it works when you type it in full."
+    ],
+    "related": ["today", "year-month-day", "eomonth"],
+    "notes": "Microsoft recommends against the \"MD\" unit (days, ignoring months and years) because it can return a negative number, a zero, or an inaccurate result."
+  },
+  {
+    "id": "text",
+    "name": "TEXT",
+    "category": "Dates",
+    "summary": "Shows a number or date as text in the pattern you choose. When to use it: month names, weekday names, or custom date formats in labels.",
+    "syntax": "=TEXT(value, format_text)",
+    "example": {
+      "description": "Show the same date three ways",
+      "inputTable": {
+        "columns": ["Date"],
+        "rows": [["2026-03-15"]]
+      },
+      "code": "=TEXT(A2, \"mmmm yyyy\")\n=TEXT(A2, \"ddd\")\n=TEXT(A2, \"dd/mm/yyyy\")",
+      "resultTable": {
+        "columns": ["Formula", "Result"],
+        "rows": [
+          ["=TEXT(A2, \"mmmm yyyy\")", "March 2026"],
+          ["=TEXT(A2, \"ddd\")", "Sun"],
+          ["=TEXT(A2, \"dd/mm/yyyy\")", "15/03/2026"]
+        ]
+      }
+    },
+    "tips": [
+      "The result is text, so you can't do date math with it. Keep the original date in its own cell.",
+      "Format codes: d, dd, ddd, dddd for the day; m, mm, mmm, mmmm for the month; yy or yyyy for the year.",
+      "Mix with other text: =\"Due: \"&TEXT(A2, \"mmm d\") gives \"Due: Mar 15\"."
+    ],
+    "related": ["today", "year-month-day", "concat"],
+    "notes": "Format codes follow your Excel language. In French Excel, for example, a date pattern is written \"jj/mm/aaaa\"."
+  },
+  {
+    "id": "eomonth",
+    "name": "EOMONTH",
+    "category": "Dates",
+    "summary": "Returns the last day of the month, a given number of months before or after a date. When to use it: due dates and month-end reports.",
+    "syntax": "=EOMONTH(start_date, months)",
+    "example": {
+      "description": "Payment is due at the end of the following month. Enter the formula in B2, then fill it down.",
+      "inputTable": {
+        "columns": ["Invoice date"],
+        "rows": [["2026-01-15"], ["2026-02-10"], ["2026-11-03"]]
+      },
+      "code": "=EOMONTH(A2, 1)",
+      "resultTable": {
+        "columns": ["Invoice date", "Due date"],
+        "rows": [
+          ["2026-01-15", "2026-02-28"],
+          ["2026-02-10", "2026-03-31"],
+          ["2026-11-03", "2026-12-31"]
+        ]
+      }
+    },
+    "tips": [
+      "Use 0 for the end of the same month and -1 for the end of last month.",
+      "First day of next month: =EOMONTH(A2, 0) + 1.",
+      "Format the result cell as a date. Otherwise you'll see a serial number, like 46081 for 28 Feb 2026."
+    ],
+    "related": ["today", "datedif", "year-month-day"]
+  },
+  {
+    "id": "year-month-day",
+    "name": "YEAR / MONTH / DAY",
+    "category": "Dates",
+    "summary": "Pull the year, the month number, or the day number out of a date.",
+    "syntax": "=YEAR(date)\n=MONTH(date)\n=DAY(date)",
+    "example": {
+      "description": "Split a date into its parts",
+      "inputTable": {
+        "columns": ["Date"],
+        "rows": [["2026-03-15"]]
+      },
+      "code": "=YEAR(A2)\n=MONTH(A2)\n=DAY(A2)",
+      "resultTable": {
+        "columns": ["Formula", "Result"],
+        "rows": [
+          ["=YEAR(A2)", 2026],
+          ["=MONTH(A2)", 3],
+          ["=DAY(A2)", 15]
+        ]
+      }
+    },
+    "tips": [
+      "Go the other way with DATE: =DATE(2026, 3, 15) builds a date from its parts.",
+      "For month names instead of numbers, use TEXT(A2, \"mmmm\")."
+    ],
+    "related": ["text", "eomonth", "datedif"]
+  },
+  {
+    "id": "unique",
+    "name": "UNIQUE",
+    "category": "Cleaning & arrays",
+    "summary": "Returns the list of distinct values from a range, with duplicates removed. The results spill into the cells below automatically.",
+    "syntax": "=UNIQUE(array, [by_col], [exactly_once])",
+    "example": {
+      "description": "List each city once",
+      "inputTable": {
+        "columns": ["City"],
+        "rows": [["Manila"], ["Cebu"], ["Manila"], ["Davao"], ["Cebu"]]
+      },
+      "code": "=UNIQUE(A2:A6)",
+      "resultTable": {
+        "columns": ["Result"],
+        "rows": [["Manila"], ["Cebu"], ["Davao"]]
+      }
+    },
+    "tips": [
+      "Count the unique values: =COUNTA(UNIQUE(A2:A6)) returns 3.",
+      "Set exactly_once to TRUE to list values that appear only once: =UNIQUE(A2:A6, FALSE, TRUE) returns Davao.",
+      "Leave empty cells below the formula. If something is in the way, you get #SPILL!."
+    ],
+    "related": ["sort", "filter", "remove-duplicates"],
+    "availability": "Microsoft 365, Excel 2021 and later, and Excel for the web. Not available in Excel 2019 or earlier."
+  },
+  {
+    "id": "filter",
+    "name": "FILTER",
+    "category": "Cleaning & arrays",
+    "summary": "Returns only the rows that meet a condition, as a live list that updates when the data changes.",
+    "syntax": "=FILTER(array, include, [if_empty])",
+    "example": {
+      "description": "Show only the Electronics rows",
+      "inputTable": {
+        "columns": ["Product", "Category", "Price"],
+        "rows": [
+          ["Laptop", "Electronics", 900],
+          ["Novel", "Books", 15],
+          ["Mouse", "Electronics", 25],
+          ["Desk", "Furniture", 250]
+        ]
+      },
+      "code": "=FILTER(A2:C5, B2:B5=\"Electronics\", \"None\")",
+      "resultTable": {
+        "columns": ["Product", "Category", "Price"],
+        "rows": [
+          ["Laptop", "Electronics", 900],
+          ["Mouse", "Electronics", 25]
+        ]
+      }
+    },
+    "tips": [
+      "Two conditions that must both be true: multiply them. =FILTER(A2:C5, (B2:B5=\"Electronics\")*(C2:C5<500)) returns only the Mouse.",
+      "Either condition: add them. (B2:B5=\"Books\")+(B2:B5=\"Furniture\").",
+      "The third argument is shown when nothing matches. Without it, you get #CALC!."
+    ],
+    "related": ["sort", "unique", "and-or"],
+    "availability": "Microsoft 365, Excel 2021 and later, and Excel for the web. Not available in Excel 2019 or earlier."
+  },
+  {
+    "id": "sort",
+    "name": "SORT",
+    "category": "Cleaning & arrays",
+    "summary": "Returns a sorted copy of a range that updates automatically. The original data stays as it is.",
+    "syntax": "=SORT(array, [sort_index], [sort_order], [by_col])",
+    "example": {
+      "description": "Products from most to least expensive",
+      "inputTable": {
+        "columns": ["Product", "Price"],
+        "rows": [
+          ["Pen", 15],
+          ["Mug", 120],
+          ["Lamp", 200],
+          ["Stapler", 80]
+        ]
+      },
+      "code": "=SORT(A2:B5, 2, -1)",
+      "resultTable": {
+        "columns": ["Product", "Price"],
+        "rows": [
+          ["Lamp", 200],
+          ["Mug", 120],
+          ["Stapler", 80],
+          ["Pen", 15]
+        ]
+      }
+    },
+    "tips": [
+      "sort_index is the column to sort by (2 = Price). sort_order is 1 for ascending, -1 for descending.",
+      "Combine with FILTER: =SORT(FILTER(A2:B5, B2:B5>50), 2, -1).",
+      "SORTBY sorts by a range that doesn't need to appear in the result."
+    ],
+    "related": ["filter", "unique", "min-max"],
+    "availability": "Microsoft 365, Excel 2021 and later, and Excel for the web. Not available in Excel 2019 or earlier."
+  },
+  {
+    "id": "remove-duplicates",
+    "name": "Remove Duplicates (feature)",
+    "category": "Cleaning & arrays",
+    "summary": "A built-in tool, not a formula, that deletes repeated rows from your data in place. When to use it: a one-time cleanup of a list.",
+    "syntax": "Data tab → Data Tools → Remove Duplicates",
+    "example": {
+      "description": "Remove repeated customers, comparing both columns",
+      "inputTable": {
+        "columns": ["Name", "City"],
+        "rows": [
+          ["Ana", "Manila"],
+          ["Ben", "Cebu"],
+          ["Ana", "Manila"],
+          ["Carla", "Davao"],
+          ["Ben", "Cebu"]
+        ]
+      },
+      "steps": true,
+      "code": "1. Click any cell in the data.\n2. Go to Data → Remove Duplicates.\n3. Tick the columns to compare (Name and City), then click OK.",
+      "resultTable": {
+        "columns": ["Name", "City"],
+        "rows": [
+          ["Ana", "Manila"],
+          ["Ben", "Cebu"],
+          ["Carla", "Davao"]
+        ]
+      }
+    },
+    "tips": [
+      "It changes your data permanently (Ctrl + Z undoes it right away). Work on a copy if you're unsure.",
+      "The first copy of each row is kept; later repeats are deleted.",
+      "Extra spaces make values look different (\"Ana\" vs \"Ana \"). Clean them with TRIM first.",
+      "For a live list that keeps the original data intact, use UNIQUE instead."
+    ],
+    "related": ["unique", "trim", "filter"]
+  }
+]

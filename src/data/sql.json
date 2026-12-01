@@ -1,0 +1,1193 @@
+[
+  {
+    "id": "select",
+    "name": "SELECT",
+    "category": "Selecting & filtering",
+    "summary": "Picks which columns to show from a table. Almost every query starts with it.",
+    "syntax": "SELECT column1, column2 FROM table;",
+    "example": {
+      "description": "Show just the name and city of each customer",
+      "inputTable": {
+        "name": "customers",
+        "columns": ["id", "name", "city", "age"],
+        "rows": [
+          [1, "Ana", "Manila", 28],
+          [2, "Ben", "Cebu", 35],
+          [3, "Carla", "Davao", 22]
+        ]
+      },
+      "code": "SELECT name, city FROM customers;",
+      "resultTable": {
+        "columns": ["name", "city"],
+        "rows": [
+          ["Ana", "Manila"],
+          ["Ben", "Cebu"],
+          ["Carla", "Davao"]
+        ]
+      }
+    },
+    "tips": [
+      "SELECT * returns every column. In real work, list the columns by name so results stay predictable.",
+      "Rename a column in the output with AS, e.g. SELECT name AS customer_name."
+    ],
+    "related": ["where", "distinct", "order-by"]
+  },
+  {
+    "id": "where",
+    "name": "WHERE",
+    "category": "Selecting & filtering",
+    "summary": "Keeps only the rows that match a condition. When to use it: any time you want a subset of rows, like one region or orders over a certain amount.",
+    "syntax": "SELECT columns FROM table WHERE condition;",
+    "example": {
+      "description": "Orders worth more than 100",
+      "inputTable": {
+        "name": "orders",
+        "columns": ["order_id", "customer", "amount"],
+        "rows": [
+          [101, "Ana", 250],
+          [102, "Ben", 80],
+          [103, "Carla", 120],
+          [104, "Ana", 40]
+        ]
+      },
+      "code": "SELECT order_id, customer, amount\nFROM orders\nWHERE amount > 100;",
+      "resultTable": {
+        "columns": ["order_id", "customer", "amount"],
+        "rows": [
+          [101, "Ana", 250],
+          [103, "Carla", 120]
+        ]
+      }
+    },
+    "tips": [
+      "Put text values in single quotes: WHERE city = 'Manila'.",
+      "Comparison operators: = (equal), <> (not equal), >, <, >=, <=.",
+      "WHERE filters rows before grouping. To filter groups after GROUP BY, use HAVING."
+    ],
+    "related": ["and-or-not", "in", "between", "like", "having"]
+  },
+  {
+    "id": "and-or-not",
+    "name": "AND / OR / NOT",
+    "category": "Selecting & filtering",
+    "summary": "Combine conditions in WHERE. AND needs both sides to be true, OR needs at least one, and NOT flips a condition.",
+    "syntax": "SELECT columns FROM table\nWHERE condition1 AND (condition2 OR condition3);",
+    "example": {
+      "description": "Electronics or furniture that costs less than 300",
+      "inputTable": {
+        "name": "products",
+        "columns": ["product", "category", "price"],
+        "rows": [
+          ["Laptop", "Electronics", 900],
+          ["Mouse", "Electronics", 25],
+          ["Novel", "Books", 15],
+          ["Desk", "Furniture", 250],
+          ["Headphones", "Electronics", 120]
+        ]
+      },
+      "code": "SELECT product, category, price\nFROM products\nWHERE (category = 'Electronics' OR category = 'Furniture')\n  AND price < 300;",
+      "resultTable": {
+        "columns": ["product", "category", "price"],
+        "rows": [
+          ["Mouse", "Electronics", 25],
+          ["Desk", "Furniture", 250],
+          ["Headphones", "Electronics", 120]
+        ]
+      }
+    },
+    "tips": [
+      "AND is evaluated before OR. Without the parentheses above, the query would mean \"Electronics, or Furniture under 300\", and the 900 Laptop would sneak in.",
+      "NOT reverses a condition: WHERE NOT category = 'Books' keeps everything except books.",
+      "When you write several ORs on the same column, IN is shorter."
+    ],
+    "related": ["where", "in"]
+  },
+  {
+    "id": "in",
+    "name": "IN",
+    "category": "Selecting & filtering",
+    "summary": "Checks whether a value matches any item in a list. It's a shorter way to write several ORs.",
+    "syntax": "SELECT columns FROM table WHERE column IN (value1, value2, ...);",
+    "example": {
+      "description": "Customers in Manila or Cebu",
+      "inputTable": {
+        "name": "customers",
+        "columns": ["customer_id", "name", "city"],
+        "rows": [
+          [1, "Ana", "Manila"],
+          [2, "Ben", "Cebu"],
+          [3, "Carla", "Davao"],
+          [4, "Dan", "Manila"],
+          [5, "Eve", "Iloilo"]
+        ]
+      },
+      "code": "SELECT name, city\nFROM customers\nWHERE city IN ('Manila', 'Cebu');",
+      "resultTable": {
+        "columns": ["name", "city"],
+        "rows": [
+          ["Ana", "Manila"],
+          ["Ben", "Cebu"],
+          ["Dan", "Manila"]
+        ]
+      }
+    },
+    "tips": [
+      "NOT IN does the opposite: WHERE city NOT IN ('Manila', 'Cebu').",
+      "IN can also take a subquery: WHERE customer_id IN (SELECT customer_id FROM orders).",
+      "Careful: if the list or subquery after NOT IN contains a NULL, no rows match at all. Filter out NULLs first, or use NOT EXISTS."
+    ],
+    "related": ["and-or-not", "subquery"]
+  },
+  {
+    "id": "between",
+    "name": "BETWEEN",
+    "category": "Selecting & filtering",
+    "summary": "Keeps values within a range, including both ends. Works with numbers, dates, and text.",
+    "syntax": "SELECT columns FROM table WHERE column BETWEEN low AND high;",
+    "example": {
+      "description": "Orders from 50 to 150, inclusive",
+      "inputTable": {
+        "name": "orders",
+        "columns": ["order_id", "customer", "amount"],
+        "rows": [
+          [101, "Ana", 250],
+          [102, "Ben", 80],
+          [103, "Carla", 150],
+          [104, "Ana", 40],
+          [105, "Dan", 50]
+        ]
+      },
+      "code": "SELECT order_id, amount\nFROM orders\nWHERE amount BETWEEN 50 AND 150;",
+      "resultTable": {
+        "columns": ["order_id", "amount"],
+        "rows": [
+          [102, 80],
+          [103, 150],
+          [105, 50]
+        ]
+      }
+    },
+    "tips": [
+      "BETWEEN includes both ends. It's the same as amount >= 50 AND amount <= 150.",
+      "Put the smaller value first. BETWEEN 150 AND 50 returns nothing.",
+      "For dates that include times, BETWEEN '2026-01-01' AND '2026-01-31' misses anything after midnight on Jan 31. Use order_date >= '2026-01-01' AND order_date < '2026-02-01' instead."
+    ],
+    "related": ["where", "and-or-not"]
+  },
+  {
+    "id": "like",
+    "name": "LIKE",
+    "category": "Selecting & filtering",
+    "summary": "Matches text against a pattern. % stands for any number of characters (including none), and _ stands for exactly one.",
+    "syntax": "SELECT columns FROM table WHERE column LIKE 'pattern';",
+    "example": {
+      "description": "Products whose name starts with \"Phone\"",
+      "inputTable": {
+        "name": "products",
+        "columns": ["product", "price"],
+        "rows": [
+          ["Phone Case", 15],
+          ["Headphones", 120],
+          ["Laptop", 900],
+          ["Phone Charger", 25]
+        ]
+      },
+      "code": "SELECT product, price\nFROM products\nWHERE product LIKE 'Phone%';",
+      "resultTable": {
+        "columns": ["product", "price"],
+        "rows": [
+          ["Phone Case", 15],
+          ["Phone Charger", 25]
+        ]
+      }
+    },
+    "tips": [
+      "'Phone%' matches only at the start. '%phone%' finds \"phone\" anywhere, so it would also match Headphones.",
+      "_ matches exactly one character: LIKE 'B_n' matches Ben and Bin, but not Bean."
+    ],
+    "related": ["where", "upper-lower"],
+    "notes": "Case sensitivity varies. LIKE ignores case in MySQL and SQLite (for plain English letters), but is case-sensitive in PostgreSQL and Oracle. PostgreSQL has ILIKE for case-insensitive matching. In SQL Server it depends on the column's collation, which is usually case-insensitive."
+  },
+  {
+    "id": "distinct",
+    "name": "DISTINCT",
+    "category": "Selecting & filtering",
+    "summary": "Removes duplicate rows from the result, so each value (or combination of values) appears once.",
+    "syntax": "SELECT DISTINCT column FROM table;",
+    "example": {
+      "description": "Every city that has at least one customer",
+      "inputTable": {
+        "name": "customers",
+        "columns": ["customer_id", "name", "city"],
+        "rows": [
+          [1, "Ana", "Manila"],
+          [2, "Ben", "Cebu"],
+          [3, "Carla", "Manila"],
+          [4, "Dan", "Davao"],
+          [5, "Eve", "Cebu"]
+        ]
+      },
+      "code": "SELECT DISTINCT city FROM customers;",
+      "resultTable": {
+        "columns": ["city"],
+        "rows": [["Manila"], ["Cebu"], ["Davao"]]
+      }
+    },
+    "tips": [
+      "With several columns, DISTINCT removes only rows where all the listed columns match.",
+      "COUNT(DISTINCT city) counts unique values: 3 here.",
+      "Excel equivalent: the UNIQUE function or the Remove Duplicates feature."
+    ],
+    "related": ["count", "group-by", "union"]
+  },
+  {
+    "id": "order-by",
+    "name": "ORDER BY",
+    "category": "Sorting & limiting",
+    "summary": "Sorts the result by one or more columns: smallest to largest (ASC) by default, or largest to smallest with DESC.",
+    "syntax": "SELECT columns FROM table ORDER BY column [ASC | DESC];",
+    "example": {
+      "description": "Products from most to least expensive",
+      "inputTable": {
+        "name": "products",
+        "columns": ["product", "price"],
+        "rows": [
+          ["Pen", 15],
+          ["Notebook", 45],
+          ["Mug", 120],
+          ["Stapler", 80]
+        ]
+      },
+      "code": "SELECT product, price\nFROM products\nORDER BY price DESC;",
+      "resultTable": {
+        "columns": ["product", "price"],
+        "rows": [
+          ["Mug", 120],
+          ["Stapler", 80],
+          ["Notebook", 45],
+          ["Pen", 15]
+        ]
+      }
+    },
+    "tips": [
+      "Sort by more than one column: ORDER BY region, sales DESC sorts by region first, then by sales within each region.",
+      "Without ORDER BY, the database may return rows in any order. Don't rely on the order you happen to see."
+    ],
+    "related": ["limit", "select"],
+    "notes": "Where NULLs go differs by database: PostgreSQL and Oracle put them last when sorting ascending; MySQL, SQL Server, and SQLite put them first. PostgreSQL, Oracle, and SQLite (3.30+) let you choose with NULLS FIRST or NULLS LAST."
+  },
+  {
+    "id": "limit",
+    "name": "LIMIT",
+    "category": "Sorting & limiting",
+    "summary": "Returns only the first few rows of the result. When to use it: top-N lists, or a quick peek at a big table.",
+    "syntax": "SELECT columns FROM table ORDER BY column LIMIT n;",
+    "example": {
+      "description": "The 3 most expensive products",
+      "inputTable": {
+        "name": "products",
+        "columns": ["product", "price"],
+        "rows": [
+          ["Pen", 15],
+          ["Notebook", 45],
+          ["Mug", 120],
+          ["Stapler", 80],
+          ["Lamp", 200]
+        ]
+      },
+      "code": "SELECT product, price\nFROM products\nORDER BY price DESC\nLIMIT 3;",
+      "resultTable": {
+        "columns": ["product", "price"],
+        "rows": [
+          ["Lamp", 200],
+          ["Mug", 120],
+          ["Stapler", 80]
+        ]
+      }
+    },
+    "tips": [
+      "Always pair LIMIT with ORDER BY. Otherwise, which rows you get is up to the database.",
+      "Skip rows with OFFSET: LIMIT 3 OFFSET 3 returns rows 4 to 6, which is handy for pages of results."
+    ],
+    "related": ["order-by"],
+    "notes": "LIMIT works in MySQL, PostgreSQL, and SQLite. SQL Server uses SELECT TOP 3 product, price FROM ... instead. Oracle (12c and later) and PostgreSQL also support the standard FETCH FIRST 3 ROWS ONLY."
+  },
+  {
+    "id": "count",
+    "name": "COUNT",
+    "category": "Aggregating",
+    "summary": "Counts rows. COUNT(*) counts every row; COUNT(column) counts only rows where that column isn't NULL.",
+    "syntax": "SELECT COUNT(*) FROM table;",
+    "example": {
+      "description": "How many orders, how many used a coupon, and how many different coupons",
+      "inputTable": {
+        "name": "orders",
+        "columns": ["order_id", "coupon"],
+        "rows": [
+          [101, "SAVE10"],
+          [102, null],
+          [103, "WELCOME"],
+          [104, null],
+          [105, "SAVE10"]
+        ]
+      },
+      "code": "SELECT COUNT(*) AS orders,\n  COUNT(coupon) AS with_coupon,\n  COUNT(DISTINCT coupon) AS coupon_types\nFROM orders;",
+      "resultTable": {
+        "columns": ["orders", "with_coupon", "coupon_types"],
+        "rows": [[5, 3, 2]]
+      }
+    },
+    "tips": [
+      "COUNT(DISTINCT column) counts unique values, ignoring NULLs.",
+      "Pair with GROUP BY to count per group: SELECT city, COUNT(*) FROM customers GROUP BY city."
+    ],
+    "related": ["group-by", "distinct", "is-null"]
+  },
+  {
+    "id": "sum",
+    "name": "SUM",
+    "category": "Aggregating",
+    "summary": "Adds up the values in a numeric column. NULLs are skipped.",
+    "syntax": "SELECT SUM(column) FROM table;",
+    "example": {
+      "description": "Total revenue from all orders",
+      "inputTable": {
+        "name": "orders",
+        "columns": ["order_id", "amount"],
+        "rows": [
+          [101, 250],
+          [102, 80],
+          [103, 120],
+          [104, 40]
+        ]
+      },
+      "code": "SELECT SUM(amount) AS total_revenue FROM orders;",
+      "resultTable": {
+        "columns": ["total_revenue"],
+        "rows": [[490]]
+      }
+    },
+    "tips": [
+      "Add WHERE to total only some rows, or GROUP BY to get one total per group.",
+      "If every value is NULL, or no rows match, SUM returns NULL rather than 0. Use COALESCE(SUM(amount), 0) if you need a 0."
+    ],
+    "related": ["group-by", "avg", "coalesce", "running-total"]
+  },
+  {
+    "id": "avg",
+    "name": "AVG",
+    "category": "Aggregating",
+    "summary": "Calculates the average (mean) of a numeric column. NULLs are ignored, not counted as zero.",
+    "syntax": "SELECT AVG(column) FROM table;",
+    "example": {
+      "description": "Average test score when one score is missing",
+      "inputTable": {
+        "name": "scores",
+        "columns": ["student", "score"],
+        "rows": [
+          ["Ana", 80],
+          ["Ben", 90],
+          ["Carla", null],
+          ["Dan", 70]
+        ]
+      },
+      "code": "SELECT AVG(score) AS avg_score FROM scores;",
+      "resultTable": {
+        "columns": ["avg_score"],
+        "rows": [[80]]
+      }
+    },
+    "tips": [
+      "Carla's NULL is skipped, so the average is 240 / 3 = 80, not 240 / 4 = 60.",
+      "Round the result with ROUND(AVG(score), 2)."
+    ],
+    "related": ["sum", "min-max", "coalesce"],
+    "notes": "In SQL Server, AVG of a whole-number column returns a whole number (the average of 1 and 2 is 1). Use AVG(score * 1.0) to get decimals."
+  },
+  {
+    "id": "min-max",
+    "name": "MIN / MAX",
+    "category": "Aggregating",
+    "summary": "Find the smallest and largest value in a column. They work with numbers, dates (earliest/latest), and text (alphabetical).",
+    "syntax": "SELECT MIN(column), MAX(column) FROM table;",
+    "example": {
+      "description": "Cheapest and most expensive price",
+      "inputTable": {
+        "name": "products",
+        "columns": ["product", "price"],
+        "rows": [
+          ["Pen", 15],
+          ["Mug", 120],
+          ["Lamp", 200],
+          ["Stapler", 80]
+        ]
+      },
+      "code": "SELECT MIN(price) AS cheapest, MAX(price) AS priciest\nFROM products;",
+      "resultTable": {
+        "columns": ["cheapest", "priciest"],
+        "rows": [[15, 200]]
+      }
+    },
+    "tips": [
+      "To get the whole row (the product name too), use ORDER BY price DESC LIMIT 1, or a subquery: WHERE price = (SELECT MAX(price) FROM products).",
+      "Use them with GROUP BY to find the first and last order date per customer."
+    ],
+    "related": ["avg", "order-by", "subquery"]
+  },
+  {
+    "id": "group-by",
+    "name": "GROUP BY",
+    "category": "Aggregating",
+    "summary": "Groups rows that share a value so you can total or count each group. When to use it: totals per category, like sales per region.",
+    "syntax": "SELECT column, SUM(value) FROM table GROUP BY column;",
+    "example": {
+      "description": "Total sales per region",
+      "inputTable": {
+        "name": "orders",
+        "columns": ["region", "sales"],
+        "rows": [
+          ["North", 100],
+          ["South", 80],
+          ["North", 50]
+        ]
+      },
+      "code": "SELECT region, SUM(sales) AS total\nFROM orders\nGROUP BY region;",
+      "resultTable": {
+        "columns": ["region", "total"],
+        "rows": [
+          ["North", 150],
+          ["South", 80]
+        ]
+      }
+    },
+    "tips": [
+      "Every non-aggregated column in SELECT must be in GROUP BY.",
+      "GROUP BY doesn't guarantee the order of the groups. Add ORDER BY if order matters.",
+      "Excel equivalent: SUMIF, or a PivotTable."
+    ],
+    "related": ["having", "count", "sum"]
+  },
+  {
+    "id": "having",
+    "name": "HAVING",
+    "category": "Aggregating",
+    "summary": "Filters groups after GROUP BY, using totals or counts. WHERE filters rows before grouping; HAVING filters the groups afterwards.",
+    "syntax": "SELECT column, COUNT(*) FROM table\nGROUP BY column\nHAVING condition;",
+    "example": {
+      "description": "Customers who placed 2 or more orders",
+      "inputTable": {
+        "name": "orders",
+        "columns": ["order_id", "customer"],
+        "rows": [
+          [101, "Ana"],
+          [102, "Ben"],
+          [103, "Ana"],
+          [104, "Carla"],
+          [105, "Carla"]
+        ]
+      },
+      "code": "SELECT customer, COUNT(*) AS orders\nFROM orders\nGROUP BY customer\nHAVING COUNT(*) >= 2;",
+      "resultTable": {
+        "columns": ["customer", "orders"],
+        "rows": [
+          ["Ana", 2],
+          ["Carla", 2]
+        ]
+      }
+    },
+    "tips": [
+      "You can use WHERE and HAVING in the same query: WHERE runs first on rows, then GROUP BY, then HAVING on the groups.",
+      "Repeat the aggregate in HAVING, as in COUNT(*) >= 2. Some databases accept the alias (HAVING orders >= 2), but PostgreSQL and SQL Server don't."
+    ],
+    "related": ["group-by", "where", "count"]
+  },
+  {
+    "id": "inner-join",
+    "name": "INNER JOIN",
+    "category": "Joining",
+    "summary": "Combines rows from two tables where the key matches in both. Rows without a match are dropped. When to use it: adding details from another table when you only want rows that exist in both.",
+    "syntax": "SELECT columns\nFROM table_a\nINNER JOIN table_b ON table_a.key = table_b.key;",
+    "example": {
+      "description": "Orders with the customer's name",
+      "inputTable": {
+        "name": "customers",
+        "columns": ["customer_id", "name"],
+        "rows": [
+          [1, "Ana"],
+          [2, "Ben"],
+          [3, "Carla"]
+        ]
+      },
+      "secondTable": {
+        "name": "orders",
+        "columns": ["order_id", "customer_id", "amount"],
+        "rows": [
+          [101, 1, 250],
+          [102, 3, 120],
+          [103, 4, 60]
+        ]
+      },
+      "code": "SELECT o.order_id, c.name, o.amount\nFROM orders o\nINNER JOIN customers c ON o.customer_id = c.customer_id;",
+      "resultTable": {
+        "columns": ["order_id", "name", "amount"],
+        "rows": [
+          [101, "Ana", 250],
+          [102, "Carla", 120]
+        ]
+      }
+    },
+    "tips": [
+      "It works like an Excel lookup (XLOOKUP or VLOOKUP), except rows without a match disappear instead of showing #N/A.",
+      "Ben has no orders and order 103 points to a customer that doesn't exist, so neither appears.",
+      "Writing just JOIN means INNER JOIN."
+    ],
+    "related": ["left-join", "full-outer-join", "union"]
+  },
+  {
+    "id": "left-join",
+    "name": "LEFT JOIN",
+    "category": "Joining",
+    "summary": "Combines two tables on a matching column and keeps every row from the left (first) table, even when the right table has no match. When to use it: adding details from another table without losing any of your main rows.",
+    "syntax": "SELECT columns\nFROM table_a\nLEFT JOIN table_b ON table_a.key = table_b.key;",
+    "example": {
+      "description": "Every customer with their orders, including customers who haven't ordered",
+      "inputTable": {
+        "name": "customers",
+        "columns": ["customer_id", "name"],
+        "rows": [
+          [1, "Ana"],
+          [2, "Ben"],
+          [3, "Carla"]
+        ]
+      },
+      "secondTable": {
+        "name": "orders",
+        "columns": ["order_id", "customer_id", "amount"],
+        "rows": [
+          [101, 1, 250],
+          [102, 1, 40],
+          [103, 3, 120]
+        ]
+      },
+      "code": "SELECT c.name, o.order_id, o.amount\nFROM customers c\nLEFT JOIN orders o ON c.customer_id = o.customer_id;",
+      "resultTable": {
+        "columns": ["name", "order_id", "amount"],
+        "rows": [
+          ["Ana", 101, 250],
+          ["Ana", 102, 40],
+          ["Ben", null, null],
+          ["Carla", 103, 120]
+        ]
+      }
+    },
+    "tips": [
+      "It works like an Excel lookup (XLOOKUP or VLOOKUP) that keeps every row of your main table.",
+      "Rows with no match get NULL in the right table's columns, like Ben above.",
+      "To find rows with no match (customers who never ordered), add WHERE o.order_id IS NULL.",
+      "c and o are table aliases: short names that save typing."
+    ],
+    "related": ["inner-join", "full-outer-join", "is-null"]
+  },
+  {
+    "id": "full-outer-join",
+    "name": "FULL OUTER JOIN",
+    "category": "Joining",
+    "summary": "Keeps every row from both tables, matching them where it can. Unmatched rows get NULLs on the other side. When to use it: comparing two lists to see what's in one, the other, or both.",
+    "syntax": "SELECT columns\nFROM table_a\nFULL OUTER JOIN table_b ON table_a.key = table_b.key;",
+    "example": {
+      "description": "Compare January's and February's customer lists",
+      "inputTable": {
+        "name": "jan_customers",
+        "columns": ["name"],
+        "rows": [["Ana"], ["Ben"], ["Carla"]]
+      },
+      "secondTable": {
+        "name": "feb_customers",
+        "columns": ["name"],
+        "rows": [["Ben"], ["Carla"], ["Dan"]]
+      },
+      "code": "SELECT j.name AS january, f.name AS february\nFROM jan_customers j\nFULL OUTER JOIN feb_customers f ON j.name = f.name;",
+      "resultTable": {
+        "columns": ["january", "february"],
+        "rows": [
+          ["Ana", null],
+          ["Ben", "Ben"],
+          ["Carla", "Carla"],
+          [null, "Dan"]
+        ]
+      }
+    },
+    "tips": [
+      "A NULL on one side means the row exists in only one table: Ana only bought in January, Dan only in February.",
+      "RIGHT JOIN is the mirror of LEFT JOIN: it keeps every row from the second table. Most people swap the tables and use LEFT JOIN instead."
+    ],
+    "related": ["left-join", "inner-join", "union"],
+    "notes": "MySQL doesn't support FULL OUTER JOIN. Combine a LEFT JOIN and a RIGHT JOIN with UNION instead. SQLite supports it from version 3.39."
+  },
+  {
+    "id": "union",
+    "name": "UNION",
+    "category": "Joining",
+    "summary": "Stacks the results of two queries on top of each other. UNION removes duplicate rows; UNION ALL keeps them.",
+    "syntax": "SELECT columns FROM table_a\nUNION\nSELECT columns FROM table_b;",
+    "example": {
+      "description": "One list of emails from two sign-up tables",
+      "inputTable": {
+        "name": "store_signups",
+        "columns": ["email"],
+        "rows": [["ana@example.com"], ["ben@example.com"]]
+      },
+      "secondTable": {
+        "name": "web_signups",
+        "columns": ["email"],
+        "rows": [["ben@example.com"], ["carla@example.com"]]
+      },
+      "code": "SELECT email FROM store_signups\nUNION\nSELECT email FROM web_signups;",
+      "resultTable": {
+        "columns": ["email"],
+        "rows": [["ana@example.com"], ["ben@example.com"], ["carla@example.com"]]
+      }
+    },
+    "tips": [
+      "Both queries need the same number of columns, in the same order, with compatible types.",
+      "UNION ALL is faster and keeps duplicates. Here it would return ben@example.com twice.",
+      "JOIN adds columns side by side; UNION adds rows underneath."
+    ],
+    "related": ["inner-join", "full-outer-join", "distinct"]
+  },
+  {
+    "id": "is-null",
+    "name": "IS NULL / IS NOT NULL",
+    "category": "Missing values",
+    "summary": "Finds rows where a value is missing (NULL), or where it's present. You can't use = NULL, because it never matches.",
+    "syntax": "SELECT columns FROM table WHERE column IS NULL;",
+    "example": {
+      "description": "Customers with no phone number on file",
+      "inputTable": {
+        "name": "customers",
+        "columns": ["name", "phone"],
+        "rows": [
+          ["Ana", "555-0101"],
+          ["Ben", null],
+          ["Carla", "555-0103"],
+          ["Dan", null]
+        ]
+      },
+      "code": "SELECT name FROM customers WHERE phone IS NULL;",
+      "resultTable": {
+        "columns": ["name"],
+        "rows": [["Ben"], ["Dan"]]
+      }
+    },
+    "tips": [
+      "WHERE phone = NULL returns nothing. NULL means \"unknown\", and comparing anything with unknown is never true.",
+      "IS NOT NULL keeps the rows that do have a value.",
+      "An empty string '' is not NULL in most databases. Oracle is the exception: it treats '' as NULL."
+    ],
+    "related": ["coalesce", "count", "left-join"]
+  },
+  {
+    "id": "coalesce",
+    "name": "COALESCE",
+    "category": "Missing values",
+    "summary": "Returns the first value in its list that isn't NULL. When to use it: filling in missing values with a backup or a default, like 0 or 'Unknown'.",
+    "syntax": "COALESCE(value1, value2, ..., default)",
+    "example": {
+      "description": "Use the mobile number, then the landline, then a default",
+      "inputTable": {
+        "name": "customers",
+        "columns": ["name", "mobile", "landline"],
+        "rows": [
+          ["Ana", "555-0101", null],
+          ["Ben", null, "555-0202"],
+          ["Carla", null, null]
+        ]
+      },
+      "code": "SELECT name,\n  COALESCE(mobile, landline, 'No phone') AS contact\nFROM customers;",
+      "resultTable": {
+        "columns": ["name", "contact"],
+        "rows": [
+          ["Ana", "555-0101"],
+          ["Ben", "555-0202"],
+          ["Carla", "No phone"]
+        ]
+      }
+    },
+    "tips": [
+      "Keep the values the same type. Mixing numbers and text can cause an error.",
+      "COALESCE(SUM(amount), 0) turns an empty total into 0."
+    ],
+    "related": ["is-null", "sum", "case-when"],
+    "notes": "For exactly two values, MySQL and SQLite also have IFNULL, SQL Server has ISNULL, and Oracle has NVL. COALESCE works in all of them."
+  },
+  {
+    "id": "upper-lower",
+    "name": "UPPER / LOWER",
+    "category": "Text & dates",
+    "summary": "Converts text to all capitals or all lowercase. When to use it: tidying inconsistent data, or comparing text regardless of case.",
+    "syntax": "SELECT UPPER(column), LOWER(column) FROM table;",
+    "example": {
+      "description": "Standardize names and emails",
+      "inputTable": {
+        "name": "customers",
+        "columns": ["name", "email"],
+        "rows": [
+          ["ana cruz", "Ana@Example.com"],
+          ["BEN reyes", "ben@EXAMPLE.com"]
+        ]
+      },
+      "code": "SELECT UPPER(name) AS name_upper,\n  LOWER(email) AS email_lower\nFROM customers;",
+      "resultTable": {
+        "columns": ["name_upper", "email_lower"],
+        "rows": [
+          ["ANA CRUZ", "ana@example.com"],
+          ["BEN REYES", "ben@example.com"]
+        ]
+      }
+    },
+    "tips": [
+      "Compare text regardless of case: WHERE LOWER(email) = 'ana@example.com'.",
+      "Standard SQL has no \"Proper Case\" function. PostgreSQL and Oracle have INITCAP for that."
+    ],
+    "related": ["trim", "like", "concat"]
+  },
+  {
+    "id": "trim",
+    "name": "TRIM",
+    "category": "Text & dates",
+    "summary": "Removes spaces from the start and end of text. When to use it: cleaning imported data so matches and comparisons work.",
+    "syntax": "TRIM(text)",
+    "example": {
+      "description": "Clean up names with stray spaces",
+      "inputTable": {
+        "name": "customers",
+        "columns": ["name"],
+        "rows": [["  Ana"], ["Ben  "], [" Carla "]]
+      },
+      "code": "SELECT TRIM(name) AS clean_name FROM customers;",
+      "resultTable": {
+        "columns": ["clean_name"],
+        "rows": [["Ana"], ["Ben"], ["Carla"]]
+      }
+    },
+    "tips": [
+      "LTRIM and RTRIM remove spaces from only the left or the right side.",
+      "Unlike Excel's TRIM, SQL's TRIM doesn't shrink repeated spaces between words."
+    ],
+    "related": ["upper-lower", "length", "replace"],
+    "notes": "SQL Server added TRIM in version 2017. Older versions use LTRIM(RTRIM(name))."
+  },
+  {
+    "id": "length",
+    "name": "LENGTH",
+    "category": "Text & dates",
+    "summary": "Counts the characters in a text value. When to use it: finding values that are too long, too short, or empty.",
+    "syntax": "LENGTH(text)",
+    "example": {
+      "description": "Find postal codes that aren't 4 characters long",
+      "inputTable": {
+        "name": "addresses",
+        "columns": ["customer", "postal_code"],
+        "rows": [
+          ["Ana", "1000"],
+          ["Ben", "600"],
+          ["Carla", "8000"],
+          ["Dan", "12345"]
+        ]
+      },
+      "code": "SELECT customer, postal_code\nFROM addresses\nWHERE LENGTH(postal_code) <> 4;",
+      "resultTable": {
+        "columns": ["customer", "postal_code"],
+        "rows": [
+          ["Ben", "600"],
+          ["Dan", "12345"]
+        ]
+      }
+    },
+    "tips": [
+      "Spaces count as characters: LENGTH(' Ana') is 4.",
+      "Combine with TRIM to ignore stray spaces: LENGTH(TRIM(name))."
+    ],
+    "related": ["trim", "substring"],
+    "notes": "SQL Server uses LEN(text), which ignores trailing spaces. In MySQL, LENGTH counts bytes, so accented or non-English letters can count as 2 or more. Use CHAR_LENGTH there to count characters."
+  },
+  {
+    "id": "replace",
+    "name": "REPLACE",
+    "category": "Text & dates",
+    "summary": "Swaps every occurrence of some text for other text. When to use it: cleaning up formatting, like removing dashes from phone numbers.",
+    "syntax": "REPLACE(text, find, replace_with)",
+    "example": {
+      "description": "Remove the dashes from phone numbers",
+      "inputTable": {
+        "name": "customers",
+        "columns": ["name", "phone"],
+        "rows": [
+          ["Ana", "555-0101"],
+          ["Ben", "555-0202"]
+        ]
+      },
+      "code": "SELECT name, REPLACE(phone, '-', '') AS phone_digits\nFROM customers;",
+      "resultTable": {
+        "columns": ["name", "phone_digits"],
+        "rows": [
+          ["Ana", "5550101"],
+          ["Ben", "5550202"]
+        ]
+      }
+    },
+    "tips": [
+      "Replace with '' (empty text) to delete characters.",
+      "Excel equivalent: SUBSTITUTE."
+    ],
+    "related": ["trim", "substring"],
+    "notes": "REPLACE is case-sensitive in PostgreSQL, MySQL, and SQLite. In SQL Server it follows the column's collation, which is usually case-insensitive."
+  },
+  {
+    "id": "substring",
+    "name": "SUBSTRING",
+    "category": "Text & dates",
+    "summary": "Extracts part of a text value, starting at a position, for a given number of characters. When to use it: pulling a code or piece out of a longer string.",
+    "syntax": "SUBSTRING(text, start, length)",
+    "example": {
+      "description": "Get the 3-letter branch code from each SKU",
+      "inputTable": {
+        "name": "stock",
+        "columns": ["sku"],
+        "rows": [["MNL-1042"], ["CEB-2210"], ["DVO-0031"]]
+      },
+      "code": "SELECT sku, SUBSTRING(sku, 1, 3) AS branch\nFROM stock;",
+      "resultTable": {
+        "columns": ["sku", "branch"],
+        "rows": [
+          ["MNL-1042", "MNL"],
+          ["CEB-2210", "CEB"],
+          ["DVO-0031", "DVO"]
+        ]
+      }
+    },
+    "tips": [
+      "Positions start at 1, not 0.",
+      "SUBSTRING(sku, 5, 4) would return the number part, such as '1042'.",
+      "MySQL, PostgreSQL, and SQL Server also have LEFT(text, n) and RIGHT(text, n)."
+    ],
+    "related": ["length", "concat", "replace"],
+    "notes": "Oracle uses SUBSTR(text, start, length). MySQL and SQLite accept both SUBSTR and SUBSTRING. SQL Server requires all three arguments."
+  },
+  {
+    "id": "concat",
+    "name": "CONCAT",
+    "category": "Text & dates",
+    "summary": "Joins text values into one string. When to use it: building full names, labels, or IDs from several columns.",
+    "syntax": "CONCAT(text1, text2, ...)",
+    "example": {
+      "description": "Build a full name from first and last names",
+      "inputTable": {
+        "name": "customers",
+        "columns": ["first_name", "last_name"],
+        "rows": [
+          ["Ana", "Cruz"],
+          ["Ben", "Reyes"]
+        ]
+      },
+      "code": "SELECT CONCAT(first_name, ' ', last_name) AS full_name\nFROM customers;",
+      "resultTable": {
+        "columns": ["full_name"],
+        "rows": [["Ana Cruz"], ["Ben Reyes"]]
+      }
+    },
+    "tips": [
+      "Add separators as their own argument, like ' ' or ', '.",
+      "Excel equivalent: CONCAT or the & operator."
+    ],
+    "related": ["substring", "coalesce", "upper-lower"],
+    "notes": "The || operator also joins text (first_name || ' ' || last_name) in PostgreSQL, SQLite, and Oracle; SQL Server uses +. NULLs behave differently: MySQL's CONCAT returns NULL if any value is NULL, while PostgreSQL, SQL Server, and SQLite treat NULL as empty text."
+  },
+  {
+    "id": "extract",
+    "name": "EXTRACT (date parts)",
+    "category": "Text & dates",
+    "summary": "Pulls the year, month, or day out of a date. When to use it: grouping or filtering by year or month.",
+    "syntax": "EXTRACT(part FROM date)",
+    "example": {
+      "description": "Split each order date into year and month",
+      "inputTable": {
+        "name": "orders",
+        "columns": ["order_id", "order_date"],
+        "rows": [
+          [101, "2026-01-15"],
+          [102, "2026-03-02"],
+          [103, "2025-11-20"]
+        ]
+      },
+      "code": "SELECT order_id,\n  EXTRACT(YEAR FROM order_date) AS yr,\n  EXTRACT(MONTH FROM order_date) AS mo\nFROM orders;",
+      "resultTable": {
+        "columns": ["order_id", "yr", "mo"],
+        "rows": [
+          [101, 2026, 1],
+          [102, 2026, 3],
+          [103, 2025, 11]
+        ]
+      }
+    },
+    "tips": [
+      "Total by month: GROUP BY EXTRACT(YEAR FROM order_date), EXTRACT(MONTH FROM order_date).",
+      "Today's date is CURRENT_DATE in most databases (CAST(GETDATE() AS date) in SQL Server)."
+    ],
+    "related": ["group-by", "between", "cast"],
+    "notes": "EXTRACT works in PostgreSQL, MySQL, and Oracle. SQL Server uses YEAR(order_date), MONTH(order_date), or DATEPART(year, order_date); MySQL has YEAR() and MONTH() too. SQLite uses strftime('%Y', order_date), which returns text."
+  },
+  {
+    "id": "cast",
+    "name": "CAST",
+    "category": "Text & dates",
+    "summary": "Converts a value from one type to another, like text to a number or a date. When to use it: imported data stored as text that you need to sort or calculate with.",
+    "syntax": "CAST(value AS type)",
+    "example": {
+      "description": "Prices stored as text sort wrongly, so convert them to numbers",
+      "inputTable": {
+        "name": "products",
+        "columns": ["product", "price_text"],
+        "rows": [
+          ["Pen", "9"],
+          ["Mug", "120"],
+          ["Lamp", "45"]
+        ]
+      },
+      "code": "SELECT product, CAST(price_text AS INTEGER) AS price\nFROM products\nORDER BY price;",
+      "resultTable": {
+        "columns": ["product", "price"],
+        "rows": [
+          ["Pen", 9],
+          ["Lamp", 45],
+          ["Mug", 120]
+        ]
+      }
+    },
+    "tips": [
+      "As text, '120' sorts before '45' and '9', because text is compared one character at a time.",
+      "Common types: INTEGER, DECIMAL(10, 2), VARCHAR(50), DATE.",
+      "If a value can't be converted, most databases stop with an error. SQL Server's TRY_CAST returns NULL instead."
+    ],
+    "related": ["order-by", "extract"],
+    "notes": "MySQL doesn't accept INTEGER here. Use CAST(price_text AS SIGNED) or CAST(price_text AS DECIMAL(10, 2))."
+  },
+  {
+    "id": "case-when",
+    "name": "CASE WHEN",
+    "category": "Logic & subqueries",
+    "summary": "Returns different values depending on conditions, like IF in Excel. When to use it: labeling rows or sorting them into buckets.",
+    "syntax": "CASE\n  WHEN condition1 THEN result1\n  WHEN condition2 THEN result2\n  ELSE default\nEND",
+    "example": {
+      "description": "Label orders by size",
+      "inputTable": {
+        "name": "orders",
+        "columns": ["order_id", "amount"],
+        "rows": [
+          [101, 250],
+          [102, 80],
+          [103, 120],
+          [104, 40]
+        ]
+      },
+      "code": "SELECT order_id, amount,\n  CASE\n    WHEN amount >= 200 THEN 'Large'\n    WHEN amount >= 100 THEN 'Medium'\n    ELSE 'Small'\n  END AS size\nFROM orders;",
+      "resultTable": {
+        "columns": ["order_id", "amount", "size"],
+        "rows": [
+          [101, 250, "Large"],
+          [102, 80, "Small"],
+          [103, 120, "Medium"],
+          [104, 40, "Small"]
+        ]
+      }
+    },
+    "tips": [
+      "Conditions are checked top to bottom, and the first true one wins. That's why 250 is Large, not Medium.",
+      "Without ELSE, rows that match nothing get NULL.",
+      "Count by condition: SUM(CASE WHEN amount >= 100 THEN 1 ELSE 0 END)."
+    ],
+    "related": ["coalesce", "group-by"]
+  },
+  {
+    "id": "subquery",
+    "name": "Subquery in WHERE",
+    "category": "Logic & subqueries",
+    "summary": "A query inside another query. In WHERE, it lets you filter by a value you'd otherwise have to work out first, like the average.",
+    "syntax": "SELECT columns FROM table\nWHERE column > (SELECT AVG(column) FROM table);",
+    "example": {
+      "description": "Products priced above the average",
+      "inputTable": {
+        "name": "products",
+        "columns": ["product", "price"],
+        "rows": [
+          ["Pen", 15],
+          ["Mug", 120],
+          ["Lamp", 200],
+          ["Stapler", 65]
+        ]
+      },
+      "code": "SELECT product, price\nFROM products\nWHERE price > (SELECT AVG(price) FROM products);",
+      "resultTable": {
+        "columns": ["product", "price"],
+        "rows": [
+          ["Mug", 120],
+          ["Lamp", 200]
+        ]
+      }
+    },
+    "tips": [
+      "The inner query runs first. Here it returns 100, the average price.",
+      "Use IN when the subquery returns a list: WHERE customer_id IN (SELECT customer_id FROM orders).",
+      "If a subquery gets long, a CTE (WITH) is easier to read."
+    ],
+    "related": ["cte", "in", "avg"]
+  },
+  {
+    "id": "cte",
+    "name": "CTE (WITH)",
+    "category": "Logic & subqueries",
+    "summary": "Names a temporary result at the top of a query so you can use it like a table below. Long queries become readable, one step at a time.",
+    "syntax": "WITH name AS (\n  SELECT ...\n)\nSELECT ... FROM name;",
+    "example": {
+      "description": "Customers who spent more than 200 in total",
+      "inputTable": {
+        "name": "orders",
+        "columns": ["customer", "amount"],
+        "rows": [
+          ["Ana", 150],
+          ["Ben", 80],
+          ["Ana", 90],
+          ["Carla", 220],
+          ["Ben", 60]
+        ]
+      },
+      "code": "WITH totals AS (\n  SELECT customer, SUM(amount) AS total\n  FROM orders\n  GROUP BY customer\n)\nSELECT customer, total\nFROM totals\nWHERE total > 200;",
+      "resultTable": {
+        "columns": ["customer", "total"],
+        "rows": [
+          ["Ana", 240],
+          ["Carla", 220]
+        ]
+      }
+    },
+    "tips": [
+      "Read it top to bottom: first build totals, then filter it.",
+      "Chain several CTEs with commas: WITH a AS (...), b AS (...) SELECT ...",
+      "HAVING could do this one too. CTEs shine when there are several steps."
+    ],
+    "related": ["subquery", "group-by", "having"],
+    "notes": "Supported in PostgreSQL, SQL Server, Oracle, SQLite, and MySQL 8.0 or later (not MySQL 5.7)."
+  },
+  {
+    "id": "row-number",
+    "name": "ROW_NUMBER",
+    "category": "Window functions",
+    "summary": "Numbers rows 1, 2, 3… in an order you choose, optionally restarting for each group. When to use it: picking the top row per group, or spotting duplicates.",
+    "syntax": "ROW_NUMBER() OVER (PARTITION BY column ORDER BY column)",
+    "example": {
+      "description": "Number employees by salary within each department",
+      "inputTable": {
+        "name": "employees",
+        "columns": ["name", "department", "salary"],
+        "rows": [
+          ["Ana", "Sales", 5000],
+          ["Ben", "Sales", 4200],
+          ["Carla", "IT", 6100],
+          ["Dan", "IT", 5800],
+          ["Eve", "Sales", 4800]
+        ]
+      },
+      "code": "SELECT name, department, salary,\n  ROW_NUMBER() OVER (\n    PARTITION BY department ORDER BY salary DESC\n  ) AS row_num\nFROM employees;",
+      "resultTable": {
+        "columns": ["name", "department", "salary", "row_num"],
+        "rows": [
+          ["Carla", "IT", 6100, 1],
+          ["Dan", "IT", 5800, 2],
+          ["Ana", "Sales", 5000, 1],
+          ["Eve", "Sales", 4800, 2],
+          ["Ben", "Sales", 4200, 3]
+        ]
+      }
+    },
+    "tips": [
+      "PARTITION BY restarts the numbering for each department. Leave it out to number the whole table.",
+      "Top earner per department: put this query in a CTE, then keep WHERE row_num = 1.",
+      "Ties get different numbers, in no guaranteed order. Use RANK if ties should share a number."
+    ],
+    "related": ["rank", "running-total", "cte"],
+    "notes": "Window functions work in PostgreSQL, SQL Server, Oracle, MySQL 8.0 or later, and SQLite 3.25 or later."
+  },
+  {
+    "id": "rank",
+    "name": "RANK / DENSE_RANK",
+    "category": "Window functions",
+    "summary": "Rank rows in an order you choose, where ties share a rank. RANK then skips numbers (1, 1, 3); DENSE_RANK doesn't (1, 1, 2).",
+    "syntax": "RANK() OVER (ORDER BY column DESC)",
+    "example": {
+      "description": "Rank students by score, with a tie at the top",
+      "inputTable": {
+        "name": "scores",
+        "columns": ["student", "score"],
+        "rows": [
+          ["Ana", 92],
+          ["Ben", 85],
+          ["Carla", 92],
+          ["Dan", 78]
+        ]
+      },
+      "code": "SELECT student, score,\n  RANK() OVER (ORDER BY score DESC) AS rnk,\n  DENSE_RANK() OVER (ORDER BY score DESC) AS dense_rnk\nFROM scores;",
+      "resultTable": {
+        "columns": ["student", "score", "rnk", "dense_rnk"],
+        "rows": [
+          ["Ana", 92, 1, 1],
+          ["Carla", 92, 1, 1],
+          ["Ben", 85, 3, 2],
+          ["Dan", 78, 4, 3]
+        ]
+      }
+    },
+    "tips": [
+      "Add PARTITION BY to rank within groups, e.g. OVER (PARTITION BY class ORDER BY score DESC).",
+      "ROW_NUMBER never gives ties; RANK and DENSE_RANK do."
+    ],
+    "related": ["row-number", "order-by"],
+    "notes": "Window functions work in PostgreSQL, SQL Server, Oracle, MySQL 8.0 or later, and SQLite 3.25 or later."
+  },
+  {
+    "id": "running-total",
+    "name": "SUM() OVER (running total)",
+    "category": "Window functions",
+    "summary": "Adds up values row by row to give a running (cumulative) total. Unlike GROUP BY, every row stays in the result.",
+    "syntax": "SUM(column) OVER (ORDER BY column)",
+    "example": {
+      "description": "Running total of daily sales",
+      "inputTable": {
+        "name": "daily_sales",
+        "columns": ["sale_date", "sales"],
+        "rows": [
+          ["2026-01-01", 100],
+          ["2026-01-02", 50],
+          ["2026-01-03", 80],
+          ["2026-01-04", 20]
+        ]
+      },
+      "code": "SELECT sale_date, sales,\n  SUM(sales) OVER (ORDER BY sale_date) AS running_total\nFROM daily_sales;",
+      "resultTable": {
+        "columns": ["sale_date", "sales", "running_total"],
+        "rows": [
+          ["2026-01-01", 100, 100],
+          ["2026-01-02", 50, 150],
+          ["2026-01-03", 80, 230],
+          ["2026-01-04", 20, 250]
+        ]
+      }
+    },
+    "tips": [
+      "Add PARTITION BY to restart the total for each group, such as each store or month.",
+      "AVG(sales) OVER (...) works the same way for a running average.",
+      "Rows with the same date get the same running total. To add them one by one, write OVER (ORDER BY sale_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)."
+    ],
+    "related": ["sum", "row-number"],
+    "notes": "Window functions work in PostgreSQL, SQL Server, Oracle, MySQL 8.0 or later, and SQLite 3.25 or later."
+  }
+]

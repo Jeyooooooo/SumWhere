@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+/* Brand values come from config.ts at startup (see utils/applyTheme.ts). */
+@theme inline {
+  --color-accent: var(--accent);
+  --color-sql: var(--sql);
+  --color-excel: var(--excel);
+  /* The current section's color. Set by the .section-sql / .section-excel classes below. */
+  --color-section: var(--section, var(--accent));
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
+  --font-mono: var(--font-code);
+}
+
+/* Paper-and-ink palette shared by the whole site. */
+@theme {
+  --color-paper: #f4efe4;
+  --color-paper-2: #fbf8f1;
+  --color-paper-3: #ebe4d4;
+  --color-ink: #1f1d1a;
+  --color-ink-soft: #5c564c;
+  --color-line: #d9d0bd;
+
+  --animate-enter: enter 280ms ease-out backwards;
+  --animate-tick: tick 320ms ease-out backwards;
+  --animate-flash: flash 1.6s ease-out;
+
+  @keyframes enter {
+    from { opacity: 0; transform: translateY(6px); }
+  }
+  @keyframes tick {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+  @keyframes flash {
+    from { outline-color: color-mix(in srgb, var(--color-section) 70%, transparent); }
+    to { outline-color: transparent; }
+  }
+}
+
+.section-sql { --section: var(--sql); }
+.section-excel { --section: var(--excel); }
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Faint spreadsheet grid on warm paper. Static, so it costs nothing while scrolling. */
+  body {
+    background-color: var(--color-paper);
+    background-image:
+      linear-gradient(to right, rgb(31 29 26 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(31 29 26 / 0.045) 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: var(--color-ink);
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 25%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

@@ -1,0 +1,44 @@
+// Shape of the entries stored in src/data/sql.json and src/data/excel.json.
+
+export type Section = "sql" | "excel";
+
+export type Cell = string | number | boolean | null;
+
+export interface DataTable {
+  /** Optional table name shown above SQL tables, e.g. "orders". */
+  name?: string;
+  columns: string[];
+  rows: Cell[][];
+}
+
+export interface Example {
+  description: string;
+  /**
+   * The starting data.
+   * For Excel, `columns` is the header row (row 1) and `rows` start at row 2,
+   * in columns A, B, C… so formulas can refer to cells like A2:A5.
+   */
+  inputTable: DataTable;
+  /** A second input table, for examples that combine two tables (joins, UNION). */
+  secondTable?: DataTable;
+  /** True when `code` is a list of instructions (e.g. a menu feature), not a formula or query. */
+  steps?: boolean;
+  code: string;
+  resultTable: DataTable;
+}
+
+export interface Entry {
+  id: string;
+  name: string;
+  category: string;
+  summary: string;
+  syntax: string;
+  example: Example;
+  tips: string[];
+  /** Ids of other entries in the same section. */
+  related: string[];
+  /** Dialect or version notes. */
+  notes?: string;
+  /** Excel only: which versions have this function, when not all of them do. */
+  availability?: string;
+}

@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { config } from "../config";
+import HomeSearch from "../components/HomeSearch";
 import Logo from "../components/Logo";
 import SumWhereDemo from "../components/SumWhereDemo";
 import type { Section } from "../types";
@@ -66,7 +67,6 @@ function Contents({ section }: { section: Section }) {
   );
 }
 
-// Phase 2 adds the search bar that searches both SQL and Excel.
 export default function Home() {
   return (
     <>
@@ -82,6 +82,8 @@ export default function Home() {
           </h1>
           <p className="mt-4 font-display text-2xl sm:text-3xl">{config.tagline}</p>
           <p className="mt-4 max-w-xl leading-relaxed text-ink-soft">{config.description}</p>
+
+          <HomeSearch />
 
           <div className="mt-8 grid max-w-2xl gap-5 sm:grid-cols-2">
             {sectionList.map((section) => (

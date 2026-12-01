@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import type { Section } from "../types";
 import { tokenize, type TokenKind } from "../utils/highlight";
+import CopyButton from "./CopyButton";
 
 const tokenColor: Record<TokenKind, string> = {
   keyword: "text-[#f4b26b]",
@@ -21,7 +22,6 @@ interface Props {
   plain?: boolean;
 }
 
-// Phase 2 adds the Copy button to the label bar.
 export default function CodeBlock({ code, section, label, plain = false }: Props) {
   const tokens = useMemo(
     () => (plain ? [{ text: code, kind: "plain" as const }] : tokenize(code, section)),
@@ -29,14 +29,19 @@ export default function CodeBlock({ code, section, label, plain = false }: Props
   );
 
   return (
-    <div className="overflow-hidden rounded-md bg-ink text-[#efe8da]">
+    <div className="relative overflow-hidden rounded-md bg-ink text-[#efe8da]">
       {label && (
-        <div className="border-b border-white/10 px-3 py-1.5 font-mono text-[11px] tracking-wider text-[#a59d8f] uppercase">
+        <div className="border-b border-white/10 py-1.5 pr-20 pl-3 font-mono text-[11px] tracking-wider text-[#a59d8f] uppercase">
           {label}
         </div>
       )}
-      {/* Long lines wrap instead of hiding off the edge. */}
-      <pre className="p-3 font-mono text-sm leading-relaxed wrap-break-word whitespace-pre-wrap">
+      <div className="absolute top-1 right-1.5">
+        <CopyButton text={code} />
+      </div>
+      {/* Long lines wrap instead of hiding off the edge. Without a label bar, leave room for the button. */}
+      <pre
+        className={`p-3 font-mono text-sm leading-relaxed wrap-break-word whitespace-pre-wrap ${label ? "" : "pr-24"}`}
+      >
         <code>
           {tokens.map((token, i) => (
             <span key={i} className={tokenColor[token.kind]}>

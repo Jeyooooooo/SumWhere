@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import type { Entry, Section } from "../types";
 import { getEntries } from "../utils/entries";
 import { sections } from "../utils/sections";
@@ -30,7 +31,6 @@ function FlowArrow() {
   );
 }
 
-// Phase 2 adds copy buttons.
 export default function EntryCard({ entry, section, number, targeted }: Props) {
   const { example } = entry;
   const spreadsheet = section === "excel";
@@ -129,14 +129,15 @@ export default function EntryCard({ entry, section, number, targeted }: Props) {
         {related.length > 0 && (
           <p className="flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs text-ink-soft">
             See also:
+            {/* Links drop any search or filter, so the related entry is always on the page. */}
             {related.map((other) => (
-              <a
+              <Link
                 key={other.id}
-                href={`#${other.id}`}
+                to={`${sections[section].path}#${other.id}`}
                 className="text-ink underline decoration-line underline-offset-4 transition-colors hover:text-section hover:decoration-current"
               >
                 {other.name}
-              </a>
+              </Link>
             ))}
           </p>
         )}

@@ -1,22 +1,25 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useLocation } from "react-router";
 
 /**
- * When the page changes, jumps to the top, or to the entry named in the URL hash
- * (e.g. /sql#group-by). The browser can't do this alone because entries render after load.
- *
- * Runs only when the path changes. Clicking a #link on the same page is left to the
- * browser, which scrolls there smoothly on its own.
+ * Keeps scrolling sensible as the URL changes:
+ * - New page or new filters (?q=…): jump to the entry in the hash (e.g. /sql#group-by), or to the top.
+ * - Only the hash changed (moving between entries on the same page): scroll there smoothly.
+ * The browser can't do this alone because entries render after the page loads.
  */
 export default function ScrollManager() {
-  const { pathname, hash } = useLocation();
+  const { pathname, search, hash } = useLocation();
+  const previous = useRef<string | null>(null);
 
   useEffect(() => {
+    const page = pathname + search;
+    const pageChanged = previous.current !== page;
+    previous.current = page;
+
     const target = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
-    if (target) target.scrollIntoView({ behavior: "instant" });
-    else window.scrollTo({ top: 0, behavior: "instant" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- intentionally path-only, see above
-  }, [pathname]);
+    if (target) target.scrollIntoView({ behavior: pageChanged ? "instant" : "smooth" });
+    else if (pageChanged) window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname, search, hash]);
 
   return null;
 }

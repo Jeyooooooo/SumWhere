@@ -9,7 +9,7 @@ export default function EntryIndex({ groups, activeId }: Props) {
   return (
     <nav
       aria-label="Entries on this page"
-      className="sticky top-6 hidden max-h-[calc(100vh-3rem)] overflow-y-auto pr-2 lg:block"
+      className="scrollbar-slim sticky top-6 hidden max-h-[calc(100vh-3rem)] overflow-y-auto pr-3 lg:block"
     >
       {groups.map(([category, entries]) => (
         <div key={category} className="mb-5">

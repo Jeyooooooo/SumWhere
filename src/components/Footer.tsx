@@ -5,7 +5,8 @@ import { excelEntries, sqlEntries } from "../utils/entries";
 export default function Footer() {
   return (
     <footer className="bg-ink font-mono text-xs text-paper-3">
-      <div className="mx-auto flex max-w-375 flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
+      {/* Extra right padding keeps the links clear of the back-to-top button. */}
+      <div className="mx-auto flex max-w-375 flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3 pr-20 pl-4 sm:pl-6 lg:pl-8">
         <p className="flex items-center gap-2">
           <span className="size-2 rounded-full bg-excel" aria-hidden />
           Ready · Examples are simplified for learning. Check your database or Excel version for details.

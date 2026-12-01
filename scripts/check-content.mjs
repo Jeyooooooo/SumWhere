@@ -113,6 +113,28 @@ const months = ["January", "February", "March", "April", "May", "June", "July", 
 const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const proper = (s) => s.toLowerCase().replace(/(^|[^a-z])([a-z])/g, (_, p, c) => p + c.toUpperCase());
 const pad = (n) => String(n).padStart(2, "0");
+// EDATE: same day N months later, or the last day of that month if the day doesn't exist.
+const edate = (s, m) => {
+  const x = d(s);
+  const lastDay = new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + m + 1, 0)).getUTCDate();
+  return iso(new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + m, Math.min(x.getUTCDate(), lastDay))));
+};
+// NETWORKDAYS: Monday–Friday between two dates, counting both ends.
+const networkdays = (a, b) => {
+  let count = 0;
+  for (let t = d(a); t <= d(b); t = new Date(t.getTime() + 864e5)) if (t.getUTCDay() % 6 !== 0) count++;
+  return count;
+};
+const median = (values) => {
+  const v = [...values].sort((x, y) => x - y);
+  const mid = Math.floor(v.length / 2);
+  return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
+};
+// Rank like RANK.EQ / SQL RANK: 1 + how many values are larger. Ties share a rank.
+const rankDesc = (value, values) => 1 + values.filter((v) => v > value).length;
+
+// Sanity check against Microsoft's own NETWORKDAYS example (1 Oct 2012 to 1 Mar 2013 = 110).
+if (networkdays("2012-10-01", "2013-03-01") !== 110) fail("networkdays helper doesn't match Microsoft's example");
 
 // One function per entry id: recompute the result rows from the input rows (R).
 // Adding a new Excel entry? Add its check here too.
@@ -187,6 +209,28 @@ const checks = {
   filter: (R) => R.filter((r) => r[1] === "Electronics"),
   sort: (R) => [...R].sort((a, b) => b[1] - a[1]),
   "remove-duplicates": (R) => R.filter((r, i) => R.findIndex((x) => JSON.stringify(x) === JSON.stringify(r)) === i),
+  sumproduct: (R) => [[R.reduce((total, r) => total + r[1] * r[2], 0)]],
+  median: (R) => [[median(nums(col(R, 1)))]],
+  "rank-eq": (R) => R.map((r) => [...r, rankDesc(r[1], col(R, 1))]),
+  pivottable: (R) => {
+    const totals = new Map();
+    for (const [region, , sales] of R) totals.set(region, (totals.get(region) ?? 0) + sales);
+    const rows = [...totals].sort(([a], [b]) => a.localeCompare(b)); // row labels sort A→Z by default
+    return [...rows, ["Grand Total", sum(col(R, 2))]];
+  },
+  "find-search": (R) => {
+    const at = R[0][0].indexOf("@") + 1;
+    return [
+      ['=FIND("@", A2)', at],
+      ['=LEFT(A2, FIND("@", A2) - 1)', R[0][0].slice(0, at - 1)],
+    ];
+  },
+  textsplit: (R) => [R[0][0].split("-")],
+  value: (R) => R.map((r) => [r[0], Number(r[0])]),
+  networkdays: (R) => R.map((r) => [...r, networkdays(r[0], r[1])]),
+  edate: (R) => R.map((r) => [r[0], edate(r[0], 1)]),
+  // Text to Columns splits at "-"; with the General format, "0031" becomes the number 31.
+  "text-to-columns": (R) => R.map((r) => r[0].split("-")).map(([code, number]) => [code, Number(number)]),
 };
 
 console.log(`Excel (${excelEntries.length} entries)`);
@@ -226,6 +270,8 @@ const excelSide = {
   "count-missing": (c) => [O.filter((r) => r[4] === null).length, c.result.rows[0][0]],
   "fill-missing": (c) => [O.map((r) => r[4] ?? "none"), c.result.rows.map((r) => r[1])],
   "combine-text": (c) => [O.map((r) => `${r[1]} (${r[2]})`), c.result.rows.map((r) => r[0])],
+  rank: (c) => [O.map((r) => rankDesc(r[3], col(O, 3))), c.result.rows.map((r) => r[2])],
+  "join-text": (c) => [col(G, 0).join(", "), c.result.rows[0][0]],
 };
 
 const sqlIds = new Set(sqlEntries.map((e) => e.id));

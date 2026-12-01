@@ -136,7 +136,7 @@
       "IN can also take a subquery: WHERE customer_id IN (SELECT customer_id FROM orders).",
       "Careful: if the list or subquery after NOT IN contains a NULL, no rows match at all. Filter out NULLs first, or use NOT EXISTS."
     ],
-    "related": ["and-or-not", "subquery"]
+    "related": ["and-or-not", "subquery", "exists"]
   },
   {
     "id": "between",
@@ -401,7 +401,7 @@
       "Carla's NULL is skipped, so the average is 240 / 3 = 80, not 240 / 4 = 60.",
       "Round the result with ROUND(AVG(score), 2)."
     ],
-    "related": ["sum", "min-max", "coalesce"],
+    "related": ["sum", "round", "min-max"],
     "notes": "In SQL Server, AVG of a whole-number column returns a whole number (the average of 1 and 2 is 1). Use AVG(score * 1.0) to get decimals."
   },
   {
@@ -465,7 +465,7 @@
       "GROUP BY doesn't guarantee the order of the groups. Add ORDER BY if order matters.",
       "Excel equivalent: SUMIF, or a PivotTable."
     ],
-    "related": ["having", "count", "sum"]
+    "related": ["having", "count", "string-agg"]
   },
   {
     "id": "having",
@@ -500,6 +500,105 @@
       "Repeat the aggregate in HAVING, as in COUNT(*) >= 2. Some databases accept the alias (HAVING orders >= 2), but PostgreSQL and SQL Server don't."
     ],
     "related": ["group-by", "where", "count"]
+  },
+  {
+    "id": "string-agg",
+    "name": "STRING_AGG",
+    "category": "Aggregating",
+    "summary": "Joins text from many rows into one value, with a separator. When to use it: listing everything in a group in one cell, like every product a customer bought.",
+    "syntax": "SELECT column, STRING_AGG(text_column, ', ')\nFROM table\nGROUP BY column;",
+    "example": {
+      "description": "All products each customer bought, in one row",
+      "inputTable": {
+        "name": "orders",
+        "columns": ["customer", "product"],
+        "rows": [
+          ["Ana", "Lamp"],
+          ["Ben", "Mug"],
+          ["Ana", "Pen"],
+          ["Ben", "Pen"]
+        ]
+      },
+      "code": "SELECT customer, STRING_AGG(product, ', ') AS products\nFROM orders\nGROUP BY customer;",
+      "resultTable": {
+        "columns": ["customer", "products"],
+        "rows": [
+          ["Ana", "Lamp, Pen"],
+          ["Ben", "Mug, Pen"]
+        ]
+      }
+    },
+    "tips": [
+      "The order of the items inside isn't guaranteed. To sort them, write STRING_AGG(product, ', ' ORDER BY product) in PostgreSQL, or add WITHIN GROUP (ORDER BY product) after it in SQL Server.",
+      "Excel equivalent: TEXTJOIN."
+    ],
+    "related": ["group-by", "concat"],
+    "notes": "STRING_AGG works in PostgreSQL, SQL Server 2017 or later, and SQLite 3.44 or later. MySQL uses GROUP_CONCAT(product SEPARATOR ', '), and Oracle uses LISTAGG(product, ', ') WITHIN GROUP (ORDER BY product)."
+  },
+  {
+    "id": "calculated-columns",
+    "name": "Calculated columns",
+    "category": "Numbers & math",
+    "summary": "Do math on columns right inside SELECT, like price times quantity, and name the result with AS. When to use it: totals per row, differences, and percentages.",
+    "syntax": "SELECT column1 * column2 AS new_name FROM table;",
+    "example": {
+      "description": "The total for each line of an order",
+      "inputTable": {
+        "name": "order_items",
+        "columns": ["item", "price", "qty"],
+        "rows": [
+          ["Pen", 15, 4],
+          ["Mug", 120, 1],
+          ["Notebook", 45, 2]
+        ]
+      },
+      "code": "SELECT item, price * qty AS line_total\nFROM order_items;",
+      "resultTable": {
+        "columns": ["item", "line_total"],
+        "rows": [
+          ["Pen", 60],
+          ["Mug", 120],
+          ["Notebook", 90]
+        ]
+      }
+    },
+    "tips": [
+      "Operators: + add, - subtract, * multiply, / divide.",
+      "Careful when dividing whole numbers: in PostgreSQL, SQL Server, and SQLite, 7 / 2 gives 3. Write 7 * 1.0 / 2 to get 3.5. (MySQL and Oracle already give 3.5.)",
+      "You can't use the new name (line_total) in WHERE in the same query. Repeat the calculation there, or use a CTE."
+    ],
+    "related": ["round", "sum", "cast"]
+  },
+  {
+    "id": "round",
+    "name": "ROUND",
+    "category": "Numbers & math",
+    "summary": "Rounds a number to a set number of decimal places. When to use it: tidying averages, percentages, and money amounts.",
+    "syntax": "ROUND(number, decimals)",
+    "example": {
+      "description": "Average score, rounded to 1 decimal place",
+      "inputTable": {
+        "name": "scores",
+        "columns": ["student", "score"],
+        "rows": [
+          ["Ana", 82],
+          ["Ben", 75],
+          ["Carla", 91]
+        ]
+      },
+      "code": "SELECT ROUND(AVG(score), 1) AS avg_score\nFROM scores;",
+      "resultTable": {
+        "columns": ["avg_score"],
+        "rows": [[82.7]]
+      }
+    },
+    "tips": [
+      "The exact average is 248 / 3 = 82.666…, which rounds to 82.7.",
+      "Negative decimals round to the left of the decimal point: ROUND(1234, -2) gives 1200. (SQLite is the exception: it ignores negative decimals.)",
+      "Round at the end of a calculation, not in the middle, so small rounding errors don't add up."
+    ],
+    "related": ["avg", "calculated-columns", "cast"],
+    "notes": "In SQL Server, AVG of whole numbers returns a whole number (82 here), so write ROUND(AVG(score * 1.0), 1); the result may also show trailing zeros, like 82.700000. In PostgreSQL, ROUND with decimals only accepts numeric values, so for a float column write ROUND(price::numeric, 2)."
   },
   {
     "id": "inner-join",
@@ -586,7 +685,49 @@
       "To find rows with no match (customers who never ordered), add WHERE o.order_id IS NULL.",
       "c and o are table aliases: short names that save typing."
     ],
-    "related": ["inner-join", "full-outer-join", "is-null"]
+    "related": ["inner-join", "right-join", "full-outer-join", "is-null"]
+  },
+  {
+    "id": "right-join",
+    "name": "RIGHT JOIN",
+    "category": "Joining",
+    "summary": "The mirror of LEFT JOIN: keeps every row from the right (second) table, even when the left table has no match. Most people swap the table order and use LEFT JOIN instead, but you'll see it in other people's queries.",
+    "syntax": "SELECT columns\nFROM table_a\nRIGHT JOIN table_b ON table_a.key = table_b.key;",
+    "example": {
+      "description": "Every customer with their orders, with customers as the second table",
+      "inputTable": {
+        "name": "orders",
+        "columns": ["order_id", "customer_id", "amount"],
+        "rows": [
+          [101, 1, 250],
+          [102, 3, 120]
+        ]
+      },
+      "secondTable": {
+        "name": "customers",
+        "columns": ["customer_id", "name"],
+        "rows": [
+          [1, "Ana"],
+          [2, "Ben"],
+          [3, "Carla"]
+        ]
+      },
+      "code": "SELECT c.name, o.order_id, o.amount\nFROM orders o\nRIGHT JOIN customers c ON o.customer_id = c.customer_id;",
+      "resultTable": {
+        "columns": ["name", "order_id", "amount"],
+        "rows": [
+          ["Ana", 101, 250],
+          ["Ben", null, null],
+          ["Carla", 102, 120]
+        ]
+      }
+    },
+    "tips": [
+      "orders RIGHT JOIN customers returns the same rows as customers LEFT JOIN orders.",
+      "Rows with no match get NULL in the first table's columns, like Ben above."
+    ],
+    "related": ["left-join", "full-outer-join", "inner-join"],
+    "notes": "SQLite supports RIGHT JOIN from version 3.39."
   },
   {
     "id": "full-outer-join",
@@ -621,7 +762,7 @@
       "A NULL on one side means the row exists in only one table: Ana only bought in January, Dan only in February.",
       "RIGHT JOIN is the mirror of LEFT JOIN: it keeps every row from the second table. Most people swap the tables and use LEFT JOIN instead."
     ],
-    "related": ["left-join", "inner-join", "union"],
+    "related": ["left-join", "right-join", "intersect-except", "union"],
     "notes": "MySQL doesn't support FULL OUTER JOIN. Combine a LEFT JOIN and a RIGHT JOIN with UNION instead. SQLite supports it from version 3.39."
   },
   {
@@ -653,7 +794,39 @@
       "UNION ALL is faster and keeps duplicates. Here it would return ben@example.com twice.",
       "JOIN adds columns side by side; UNION adds rows underneath."
     ],
-    "related": ["inner-join", "full-outer-join", "distinct"]
+    "related": ["intersect-except", "inner-join", "distinct"]
+  },
+  {
+    "id": "intersect-except",
+    "name": "INTERSECT / EXCEPT",
+    "category": "Joining",
+    "summary": "Compare the results of two queries. INTERSECT keeps the rows found in both; EXCEPT keeps rows from the first that aren't in the second. When to use it: comparing two lists.",
+    "syntax": "SELECT column FROM table_a\nEXCEPT\nSELECT column FROM table_b;",
+    "example": {
+      "description": "January customers who didn't come back in February",
+      "inputTable": {
+        "name": "jan_customers",
+        "columns": ["name"],
+        "rows": [["Ana"], ["Ben"], ["Carla"]]
+      },
+      "secondTable": {
+        "name": "feb_customers",
+        "columns": ["name"],
+        "rows": [["Ben"], ["Carla"], ["Dan"]]
+      },
+      "code": "SELECT name FROM jan_customers\nEXCEPT\nSELECT name FROM feb_customers;",
+      "resultTable": {
+        "columns": ["name"],
+        "rows": [["Ana"]]
+      }
+    },
+    "tips": [
+      "Swap EXCEPT for INTERSECT to get the customers who bought in both months: Ben and Carla.",
+      "The order matters for EXCEPT: feb_customers EXCEPT jan_customers would return Dan.",
+      "Like UNION, both queries need the same number of columns, and duplicate rows are removed."
+    ],
+    "related": ["union", "full-outer-join", "exists"],
+    "notes": "Oracle uses MINUS instead of EXCEPT (Oracle 21c and later accept both). MySQL supports INTERSECT and EXCEPT from version 8.0.31."
   },
   {
     "id": "is-null",
@@ -717,8 +890,42 @@
       "Keep the values the same type. Mixing numbers and text can cause an error.",
       "COALESCE(SUM(amount), 0) turns an empty total into 0."
     ],
-    "related": ["is-null", "sum", "case-when"],
+    "related": ["is-null", "nullif", "case-when"],
     "notes": "For exactly two values, MySQL and SQLite also have IFNULL, SQL Server has ISNULL, and Oracle has NVL. COALESCE works in all of them."
+  },
+  {
+    "id": "nullif",
+    "name": "NULLIF",
+    "category": "Missing values",
+    "summary": "Returns NULL when two values are equal; otherwise it returns the first value. When to use it: avoiding divide-by-zero errors, or turning placeholder values like '' or 0 into NULL.",
+    "syntax": "NULLIF(value, value_to_treat_as_null)",
+    "example": {
+      "description": "Cost per unit, without a divide-by-zero error",
+      "inputTable": {
+        "name": "stock",
+        "columns": ["item", "total_cost", "units"],
+        "rows": [
+          ["Pens", 30, 10],
+          ["Mugs", 240, 0],
+          ["Lamps", 400, 2]
+        ]
+      },
+      "code": "SELECT item, total_cost / NULLIF(units, 0) AS unit_cost\nFROM stock;",
+      "resultTable": {
+        "columns": ["item", "unit_cost"],
+        "rows": [
+          ["Pens", 3],
+          ["Mugs", null],
+          ["Lamps", 200]
+        ]
+      }
+    },
+    "tips": [
+      "Dividing by NULL gives NULL instead of an error, so Mugs shows NULL rather than stopping the whole query.",
+      "Show a default instead of NULL: COALESCE(total_cost / NULLIF(units, 0), 0).",
+      "Turn empty text into a real missing value: NULLIF(phone, '')."
+    ],
+    "related": ["coalesce", "is-null", "calculated-columns"]
   },
   {
     "id": "upper-lower",
@@ -900,7 +1107,7 @@
       "Add separators as their own argument, like ' ' or ', '.",
       "Excel equivalent: CONCAT or the & operator."
     ],
-    "related": ["substring", "coalesce", "upper-lower"],
+    "related": ["substring", "string-agg", "upper-lower"],
     "notes": "The || operator also joins text (first_name || ' ' || last_name) in PostgreSQL, SQLite, and Oracle; SQL Server uses +. NULLs behave differently: MySQL's CONCAT returns NULL if any value is NULL, while PostgreSQL, SQL Server, and SQLite treat NULL as empty text."
   },
   {
@@ -1040,7 +1247,46 @@
       "Use IN when the subquery returns a list: WHERE customer_id IN (SELECT customer_id FROM orders).",
       "If a subquery gets long, a CTE (WITH) is easier to read."
     ],
-    "related": ["cte", "in", "avg"]
+    "related": ["exists", "cte", "in"]
+  },
+  {
+    "id": "exists",
+    "name": "EXISTS / NOT EXISTS",
+    "category": "Logic & subqueries",
+    "summary": "Checks whether a subquery finds any rows. When to use it: keeping rows that do (or don't) have a match in another table, like customers who never ordered.",
+    "syntax": "SELECT columns FROM table_a a\nWHERE EXISTS (\n  SELECT 1 FROM table_b b WHERE b.key = a.key\n);",
+    "example": {
+      "description": "Customers who have never placed an order",
+      "inputTable": {
+        "name": "customers",
+        "columns": ["customer_id", "name"],
+        "rows": [
+          [1, "Ana"],
+          [2, "Ben"],
+          [3, "Carla"]
+        ]
+      },
+      "secondTable": {
+        "name": "orders",
+        "columns": ["order_id", "customer_id"],
+        "rows": [
+          [101, 1],
+          [102, 3],
+          [103, 1]
+        ]
+      },
+      "code": "SELECT name\nFROM customers c\nWHERE NOT EXISTS (\n  SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id\n);",
+      "resultTable": {
+        "columns": ["name"],
+        "rows": [["Ben"]]
+      }
+    },
+    "tips": [
+      "EXISTS only checks whether a row is found, so what you SELECT inside doesn't matter. SELECT 1 is the usual convention.",
+      "NOT EXISTS is safer than NOT IN when the subquery might contain NULLs.",
+      "Same result another way: LEFT JOIN orders, then keep WHERE o.order_id IS NULL."
+    ],
+    "related": ["subquery", "in", "left-join"]
   },
   {
     "id": "cte",
@@ -1114,7 +1360,7 @@
       "Top earner per department: put this query in a CTE, then keep WHERE row_num = 1.",
       "Ties get different numbers, in no guaranteed order. Use RANK if ties should share a number."
     ],
-    "related": ["rank", "running-total", "cte"],
+    "related": ["rank", "lag-lead", "cte"],
     "notes": "Window functions work in PostgreSQL, SQL Server, Oracle, MySQL 8.0 or later, and SQLite 3.25 or later."
   },
   {
@@ -1187,7 +1433,42 @@
       "AVG(sales) OVER (...) works the same way for a running average.",
       "Rows with the same date get the same running total. To add them one by one, write OVER (ORDER BY sale_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)."
     ],
-    "related": ["sum", "row-number"],
+    "related": ["sum", "lag-lead", "row-number"],
+    "notes": "Window functions work in PostgreSQL, SQL Server, Oracle, MySQL 8.0 or later, and SQLite 3.25 or later."
+  },
+  {
+    "id": "lag-lead",
+    "name": "LAG / LEAD",
+    "category": "Window functions",
+    "summary": "Look at the value from the previous row (LAG) or the next row (LEAD), in an order you choose. When to use it: change from last month, day-over-day differences.",
+    "syntax": "LAG(column) OVER (ORDER BY column)",
+    "example": {
+      "description": "Change in sales from the previous month",
+      "inputTable": {
+        "name": "monthly_sales",
+        "columns": ["sale_month", "sales"],
+        "rows": [
+          ["2026-01", 100],
+          ["2026-02", 130],
+          ["2026-03", 120]
+        ]
+      },
+      "code": "SELECT sale_month, sales,\n  LAG(sales) OVER (ORDER BY sale_month) AS prev_sales,\n  sales - LAG(sales) OVER (ORDER BY sale_month) AS change\nFROM monthly_sales;",
+      "resultTable": {
+        "columns": ["sale_month", "sales", "prev_sales", "change"],
+        "rows": [
+          ["2026-01", 100, null, null],
+          ["2026-02", 130, 100, 30],
+          ["2026-03", 120, 130, -10]
+        ]
+      }
+    },
+    "tips": [
+      "The first row has no previous row, so LAG gives NULL. Add a default as the third argument: LAG(sales, 1, 0).",
+      "LAG(sales, 2) looks two rows back. LEAD works the same way, looking forward.",
+      "Add PARTITION BY to compare within each group, such as each store."
+    ],
+    "related": ["running-total", "row-number", "calculated-columns"],
     "notes": "Window functions work in PostgreSQL, SQL Server, Oracle, MySQL 8.0 or later, and SQLite 3.25 or later."
   }
 ]

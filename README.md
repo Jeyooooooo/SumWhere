@@ -11,12 +11,12 @@ web app: DataLens links here so users can look up queries, and SumWhere links ba
 
 ## Features
 
-- **70 entries**: 35 SQL queries and 35 Excel formulas, grouped by category.
+- **88 entries**: 43 SQL queries and 45 Excel formulas and features, grouped by category.
 - **Worked examples** for every entry. Each shows the input table, the code, and the result. Excel
   examples show real column letters and row numbers, so formulas like `A2:B5` line up with the table.
 - **Search** that ignores capitals and matches each entry's name, summary, category, and tips. One
   box on the home page searches both sides; each page also has its own search and category filters.
-- **Compare page**: 12 common tasks (filter, sort, lookup/join, totals by category, missing values,
+- **Compare page**: 14 common tasks (filter, sort, lookup/join, totals by category, ranking, missing values,
   and more) done in SQL and Excel side by side, all on the same sample data.
 - **Shareable links**: every entry has its own address (`/sql#group-by`), and searches are saved
   in the URL (`/excel?q=date&cat=Dates`).

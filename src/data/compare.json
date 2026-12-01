@@ -268,6 +268,48 @@
         "rows": [["Ana (North)"], ["Ben (South)"], ["Carla (North)"], ["Ana (East)"], ["Dan (South)"]]
       },
       "note": "In Excel, enter the formula in F2 and fill it down. =CONCAT(B2, \" (\", C2, \")\") does the same in Excel 2019 and later."
+    },
+    {
+      "id": "rank",
+      "task": "Rank rows",
+      "description": "Rank orders by amount, largest first",
+      "sql": {
+        "code": "SELECT order_id, amount,\n  RANK() OVER (ORDER BY amount DESC) AS rnk\nFROM orders;",
+        "entry": "rank"
+      },
+      "excel": {
+        "code": "=RANK.EQ(D2, $D$2:$D$6)",
+        "entry": "rank-eq"
+      },
+      "result": {
+        "columns": ["order_id", "amount", "rnk"],
+        "rows": [
+          [101, 250, 1],
+          [102, 80, 4],
+          [103, 120, 3],
+          [104, 40, 5],
+          [105, 150, 2]
+        ]
+      },
+      "note": "In Excel, enter the formula in F2 and fill it down. Both give tied values the same rank and skip the next one (1, 1, 3)."
+    },
+    {
+      "id": "join-text",
+      "task": "Join text from many rows",
+      "description": "All the region names in one cell",
+      "sql": {
+        "code": "SELECT STRING_AGG(region, ', ') AS regions\nFROM regions;",
+        "entry": "string-agg"
+      },
+      "excel": {
+        "code": "=TEXTJOIN(\", \", TRUE, G2:G4)",
+        "entry": "textjoin"
+      },
+      "result": {
+        "columns": ["regions"],
+        "rows": [["North, South, East"]]
+      },
+      "note": "SQL doesn't guarantee the order of the joined items; the STRING_AGG entry shows how to sort them. MySQL uses GROUP_CONCAT instead. TEXTJOIN needs Excel 2019 or later."
     }
   ]
 }

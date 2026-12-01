@@ -118,7 +118,7 @@
       "SUM ignores text and empty cells in a range.",
       "Add several ranges at once: =SUM(B2:B4, D2:D4)."
     ],
-    "related": ["sumif", "sumifs", "average"]
+    "related": ["sumif", "sumproduct", "average"]
   },
   {
     "id": "sumif",
@@ -179,7 +179,36 @@
       "Every condition must be true for a row to count. For \"this OR that\", add two SUMIFS together.",
       "For a date range with dates in column D: =SUMIFS(C2:C6, D2:D6, \">=\"&DATE(2026,1,1), D2:D6, \"<\"&DATE(2026,2,1))."
     ],
-    "related": ["sumif", "countifs", "averageifs"]
+    "related": ["sumif", "countifs", "pivottable"]
+  },
+  {
+    "id": "sumproduct",
+    "name": "SUMPRODUCT",
+    "category": "Math & totals",
+    "summary": "Multiplies matching items in two or more ranges, then adds up the results. When to use it: totals like price × quantity without a helper column, or weighted averages.",
+    "syntax": "=SUMPRODUCT(array1, [array2], ...)",
+    "example": {
+      "description": "Total order value from prices and quantities",
+      "inputTable": {
+        "columns": ["Item", "Price", "Qty"],
+        "rows": [
+          ["Pen", 15, 4],
+          ["Mug", 120, 1],
+          ["Notebook", 45, 2]
+        ]
+      },
+      "code": "=SUMPRODUCT(B2:B4, C2:C4)",
+      "resultTable": {
+        "columns": ["Result"],
+        "rows": [[270]]
+      }
+    },
+    "tips": [
+      "It works out 15×4 + 120×1 + 45×2 = 270 in one step.",
+      "All the ranges must be the same size, or you get #VALUE!.",
+      "Weighted average price per item sold: =SUMPRODUCT(B2:B4, C2:C4) / SUM(C2:C4)."
+    ],
+    "related": ["sum", "sumifs", "average"]
   },
   {
     "id": "average",
@@ -209,7 +238,7 @@
       "Round the result: =ROUND(AVERAGE(B2:B5), 1).",
       "MEDIAN gives the middle value, which isn't pulled around by a few very large or small numbers."
     ],
-    "related": ["averageifs", "round", "sum"]
+    "related": ["median", "averageifs", "round"]
   },
   {
     "id": "averageifs",
@@ -241,6 +270,37 @@
       "AVERAGEIF (without the S) takes a single condition, but AVERAGEIFS works for one condition too."
     ],
     "related": ["average", "sumifs", "iferror"]
+  },
+  {
+    "id": "median",
+    "name": "MEDIAN",
+    "category": "Math & totals",
+    "summary": "Returns the middle number of a set. Unlike AVERAGE, a few very large or small values don't pull it around. When to use it: typical salaries, prices, or delivery times.",
+    "syntax": "=MEDIAN(number1, [number2], ...)",
+    "example": {
+      "description": "The typical salary when one is much higher than the rest",
+      "inputTable": {
+        "columns": ["Name", "Salary"],
+        "rows": [
+          ["Ana", 30000],
+          ["Ben", 32000],
+          ["Carla", 35000],
+          ["Dan", 31000],
+          ["Eve", 150000]
+        ]
+      },
+      "code": "=MEDIAN(B2:B6)",
+      "resultTable": {
+        "columns": ["Result"],
+        "rows": [[32000]]
+      }
+    },
+    "tips": [
+      "The AVERAGE here is 55,600, pulled up by Eve's salary. The median, 32,000, is closer to what most people earn.",
+      "With an even count of numbers, MEDIAN averages the two in the middle.",
+      "Empty cells and text are ignored, as in AVERAGE."
+    ],
+    "related": ["average", "min-max", "rank-eq"]
   },
   {
     "id": "min-max",
@@ -302,6 +362,78 @@
       "Formatting a cell to show fewer decimals only changes how it looks. ROUND changes the actual value."
     ],
     "related": ["average", "sum"]
+  },
+  {
+    "id": "rank-eq",
+    "name": "RANK.EQ",
+    "category": "Math & totals",
+    "summary": "Gives a number's rank within a list, with 1 for the largest by default. Tied numbers share a rank. When to use it: leaderboards and top performers.",
+    "syntax": "=RANK.EQ(number, ref, [order])",
+    "example": {
+      "description": "Rank students by score. Enter the formula in C2, then fill it down.",
+      "inputTable": {
+        "columns": ["Student", "Score"],
+        "rows": [
+          ["Ana", 92],
+          ["Ben", 85],
+          ["Carla", 92],
+          ["Dan", 78]
+        ]
+      },
+      "code": "=RANK.EQ(B2, $B$2:$B$5)",
+      "resultTable": {
+        "columns": ["Student", "Score", "Rank"],
+        "rows": [
+          ["Ana", 92, 1],
+          ["Ben", 85, 3],
+          ["Carla", 92, 1],
+          ["Dan", 78, 4]
+        ]
+      }
+    },
+    "tips": [
+      "The $ signs in $B$2:$B$5 keep the range fixed when you fill the formula down.",
+      "Ties share a rank and the next rank is skipped (1, 1, 3), like SQL's RANK.",
+      "Set order to 1 to rank the smallest first, for example race times: =RANK.EQ(B2, $B$2:$B$5, 1)."
+    ],
+    "related": ["sort", "min-max", "median"]
+  },
+  {
+    "id": "pivottable",
+    "name": "PivotTable (feature)",
+    "category": "Math & totals",
+    "summary": "A built-in tool, not a formula, that summarizes a table by category with totals, counts, or averages. When to use it: quick summaries like sales per region. It's Excel's version of SQL's GROUP BY.",
+    "syntax": "Insert tab → PivotTable",
+    "example": {
+      "description": "Total sales per region",
+      "inputTable": {
+        "columns": ["Region", "Product", "Sales"],
+        "rows": [
+          ["North", "Pen", 100],
+          ["South", "Pen", 80],
+          ["North", "Mug", 60],
+          ["East", "Mug", 70],
+          ["South", "Mug", 50]
+        ]
+      },
+      "steps": true,
+      "code": "1. Click any cell in the data.\n2. Go to Insert → PivotTable, then click OK.\n3. Drag Region to Rows and Sales to Values.",
+      "resultTable": {
+        "columns": ["Row Labels", "Sum of Sales"],
+        "rows": [
+          ["East", 70],
+          ["North", 160],
+          ["South", 130],
+          ["Grand Total", 360]
+        ]
+      }
+    },
+    "tips": [
+      "Numbers are summed by default. To count or average instead, click the field under Values and choose Value Field Settings.",
+      "Drag Product to Columns as well to get a grid of region × product.",
+      "When the data changes, right-click the PivotTable and choose Refresh."
+    ],
+    "related": ["sumif", "sumifs", "countif"]
   },
   {
     "id": "count",
@@ -640,7 +772,61 @@
       "The results are text, even when they look like numbers. Wrap them in VALUE() to get a number: =VALUE(MID(A2, 5, 4)).",
       "For text split by a symbol like \"-\", Data → Text to Columns can be quicker."
     ],
-    "related": ["len", "substitute", "concat"]
+    "related": ["find-search", "len", "text-to-columns"]
+  },
+  {
+    "id": "find-search",
+    "name": "FIND / SEARCH",
+    "category": "Text",
+    "summary": "Return the position where some text first appears inside other text. FIND is case-sensitive; SEARCH isn't, and allows wildcards. When to use it: with LEFT, MID, or RIGHT to split text at a symbol.",
+    "syntax": "=FIND(find_text, within_text, [start_num])\n=SEARCH(find_text, within_text, [start_num])",
+    "example": {
+      "description": "Get the username from an email address",
+      "inputTable": {
+        "columns": ["Email"],
+        "rows": [["ana.cruz@example.com"]]
+      },
+      "code": "=FIND(\"@\", A2)\n=LEFT(A2, FIND(\"@\", A2) - 1)",
+      "resultTable": {
+        "columns": ["Formula", "Result"],
+        "rows": [
+          ["=FIND(\"@\", A2)", 9],
+          ["=LEFT(A2, FIND(\"@\", A2) - 1)", "ana.cruz"]
+        ]
+      }
+    },
+    "tips": [
+      "The @ is the 9th character, so LEFT takes the 8 characters before it.",
+      "If the text isn't found, both return #VALUE!. To just check whether it's there, use =ISNUMBER(SEARCH(\"x\", A2)).",
+      "SEARCH(\"phone\", A2) also finds \"Phone\"; FIND(\"phone\", A2) doesn't."
+    ],
+    "related": ["left-right-mid", "textsplit", "len"]
+  },
+  {
+    "id": "textsplit",
+    "name": "TEXTSPLIT",
+    "category": "Text",
+    "summary": "Splits text into separate cells at a separator, like a comma or a dash. The pieces spill into the cells to the right. When to use it: separating names, codes, or lists stored in one cell.",
+    "syntax": "=TEXTSPLIT(text, col_delimiter, [row_delimiter], [ignore_empty], [match_mode], [pad_with])",
+    "example": {
+      "description": "Split a product code at each dash. Enter the formula in B2.",
+      "inputTable": {
+        "columns": ["SKU"],
+        "rows": [["MNL-1042-R"]]
+      },
+      "code": "=TEXTSPLIT(A2, \"-\")",
+      "resultTable": {
+        "columns": ["B2", "C2", "D2"],
+        "rows": [["MNL", "1042", "R"]]
+      }
+    },
+    "tips": [
+      "Split at several symbols by listing them in braces: =TEXTSPLIT(A2, {\"-\", \"/\"}).",
+      "The results are text, even \"1042\". Leave empty cells to the right, or you get #SPILL!.",
+      "In older versions, use Data → Text to Columns, or LEFT, MID, and RIGHT with FIND."
+    ],
+    "related": ["text-to-columns", "left-right-mid", "find-search"],
+    "availability": "Microsoft 365, Excel 2024, and Excel for the web. Not available in Excel 2021 or earlier."
   },
   {
     "id": "len",
@@ -790,6 +976,35 @@
     "related": ["trim", "left-right-mid", "upper-lower-proper"]
   },
   {
+    "id": "value",
+    "name": "VALUE",
+    "category": "Text",
+    "summary": "Converts text that looks like a number into a real number. When to use it: imported numbers that won't add up or sort properly because they're stored as text.",
+    "syntax": "=VALUE(text)",
+    "example": {
+      "description": "Prices imported as text. Enter the formula in B2, then fill it down.",
+      "inputTable": {
+        "columns": ["Price (text)"],
+        "rows": [["9"], ["120"], ["45"]]
+      },
+      "code": "=VALUE(A2)",
+      "resultTable": {
+        "columns": ["Price (text)", "Price (number)"],
+        "rows": [
+          ["9", 9],
+          ["120", 120],
+          ["45", 45]
+        ]
+      }
+    },
+    "tips": [
+      "A quick sign of numbers stored as text: they line up on the left of the cell (like column A above), and SUM skips them.",
+      "=A2*1 or =--A2 also turns text into a number.",
+      "To fix a whole column in place, select it and use Data → Text to Columns → Finish."
+    ],
+    "related": ["text-to-columns", "left-right-mid", "sum"]
+  },
+  {
     "id": "today",
     "name": "TODAY",
     "category": "Dates",
@@ -854,8 +1069,41 @@
       "The start date must come before the end date, or you get #NUM!.",
       "Excel doesn't suggest DATEDIF as you type (it's kept for compatibility with older spreadsheets), but it works when you type it in full."
     ],
-    "related": ["today", "year-month-day", "eomonth"],
+    "related": ["today", "networkdays", "eomonth"],
     "notes": "Microsoft recommends against the \"MD\" unit (days, ignoring months and years) because it can return a negative number, a zero, or an inaccurate result."
+  },
+  {
+    "id": "networkdays",
+    "name": "NETWORKDAYS",
+    "category": "Dates",
+    "summary": "Counts the working days (Monday to Friday) between two dates, counting both the start and end dates. It can also skip holidays you list. When to use it: delivery times, project timelines, days to resolve a ticket.",
+    "syntax": "=NETWORKDAYS(start_date, end_date, [holidays])",
+    "example": {
+      "description": "Working days from order to delivery. Enter the formula in C2, then fill it down.",
+      "inputTable": {
+        "columns": ["Ordered", "Delivered"],
+        "rows": [
+          ["2026-03-02", "2026-03-06"],
+          ["2026-03-06", "2026-03-09"],
+          ["2026-03-02", "2026-03-13"]
+        ]
+      },
+      "code": "=NETWORKDAYS(A2, B2)",
+      "resultTable": {
+        "columns": ["Ordered", "Delivered", "Working days"],
+        "rows": [
+          ["2026-03-02", "2026-03-06", 5],
+          ["2026-03-06", "2026-03-09", 2],
+          ["2026-03-02", "2026-03-13", 10]
+        ]
+      }
+    },
+    "tips": [
+      "Both ends count: Monday 2 March to Friday 6 March is 5 working days. Friday to the next Monday is 2.",
+      "List holiday dates in a range and add it as the third argument to skip them too: =NETWORKDAYS(A2, B2, E2:E10).",
+      "NETWORKDAYS.INTL lets you choose which days count as the weekend."
+    ],
+    "related": ["datedif", "today", "edate"]
   },
   {
     "id": "text",
@@ -914,7 +1162,36 @@
       "First day of next month: =EOMONTH(A2, 0) + 1.",
       "Format the result cell as a date. Otherwise you'll see a serial number, like 46081 for 28 Feb 2026."
     ],
-    "related": ["today", "datedif", "year-month-day"]
+    "related": ["edate", "today", "year-month-day"]
+  },
+  {
+    "id": "edate",
+    "name": "EDATE",
+    "category": "Dates",
+    "summary": "Returns the date a given number of months before or after another date, on the same day of the month. When to use it: renewal dates, due dates, and contract end dates.",
+    "syntax": "=EDATE(start_date, months)",
+    "example": {
+      "description": "Due date one month after each invoice. Enter the formula in B2, then fill it down.",
+      "inputTable": {
+        "columns": ["Invoice date"],
+        "rows": [["2026-01-15"], ["2026-01-31"], ["2026-03-31"]]
+      },
+      "code": "=EDATE(A2, 1)",
+      "resultTable": {
+        "columns": ["Invoice date", "Due date"],
+        "rows": [
+          ["2026-01-15", "2026-02-15"],
+          ["2026-01-31", "2026-02-28"],
+          ["2026-03-31", "2026-04-30"]
+        ]
+      }
+    },
+    "tips": [
+      "When the day doesn't exist in the new month, EDATE uses that month's last day: one month after 31 January is 28 February.",
+      "Use a negative number to go back: =EDATE(A2, -3) is three months earlier.",
+      "Format the result cell as a date, or you'll see a serial number. For the last day of a month, use EOMONTH."
+    ],
+    "related": ["eomonth", "today", "networkdays"]
   },
   {
     "id": "year-month-day",
@@ -1037,7 +1314,7 @@
       "Combine with FILTER: =SORT(FILTER(A2:B5, B2:B5>50), 2, -1).",
       "SORTBY sorts by a range that doesn't need to appear in the result."
     ],
-    "related": ["filter", "unique", "min-max"],
+    "related": ["filter", "unique", "rank-eq"],
     "availability": "Microsoft 365, Excel 2021 and later, and Excel for the web. Not available in Excel 2019 or earlier."
   },
   {
@@ -1076,5 +1353,39 @@
       "For a live list that keeps the original data intact, use UNIQUE instead."
     ],
     "related": ["unique", "trim", "filter"]
+  },
+  {
+    "id": "text-to-columns",
+    "name": "Text to Columns (feature)",
+    "category": "Cleaning & arrays",
+    "summary": "A built-in tool, not a formula, that splits one column into several at a symbol like a comma or a dash. Works in every Excel version. When to use it: separating codes, names, or dates stored together.",
+    "syntax": "Data tab → Data Tools → Text to Columns",
+    "example": {
+      "description": "Split product codes into a branch and a number",
+      "inputTable": {
+        "columns": ["Code", "Number"],
+        "rows": [
+          ["MNL-1042", null],
+          ["CEB-2210", null],
+          ["DVO-0031", null]
+        ]
+      },
+      "steps": true,
+      "code": "1. Select the codes (A2:A4).\n2. Go to Data → Text to Columns.\n3. Choose Delimited, then click Next.\n4. Tick Other, type - in the box, then click Finish.",
+      "resultTable": {
+        "columns": ["Code", "Number"],
+        "rows": [
+          ["MNL", 1042],
+          ["CEB", 2210],
+          ["DVO", 31]
+        ]
+      }
+    },
+    "tips": [
+      "Leading zeros are dropped: DVO-0031 became 31. To keep them, click Next instead of Finish, select that column, set its format to Text, then click Finish.",
+      "The split overwrites the cells to the right, so make sure they're empty first.",
+      "In Microsoft 365 and Excel 2024, TEXTSPLIT does the same with a formula that updates automatically."
+    ],
+    "related": ["textsplit", "left-right-mid", "value"]
   }
 ]

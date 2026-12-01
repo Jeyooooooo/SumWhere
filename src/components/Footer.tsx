@@ -15,7 +15,7 @@ export default function Footer() {
           <span>
             SQL: {sqlEntries.length} · Excel: {excelEntries.length}
           </span>
-          <a href={config.githubUrl} className="underline-offset-4 hover:text-paper-2 hover:underline">
+          <a href={"https://github.com/Jeyooooooo/SumWhere.git"} className="underline-offset-4 hover:text-paper-2 hover:underline">
             GitHub
           </a>
           <a href={config.dataLensUrl} className="underline-offset-4 hover:text-paper-2 hover:underline sm:hidden">

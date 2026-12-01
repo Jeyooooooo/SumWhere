@@ -1,0 +1,273 @@
+{
+  "sampleTables": [
+    {
+      "name": "orders",
+      "excelRange": "A1:E6",
+      "columns": ["order_id", "customer", "region", "amount", "coupon"],
+      "rows": [
+        [101, "Ana", "North", 250, "SAVE10"],
+        [102, "Ben", "South", 80, null],
+        [103, "Carla", "North", 120, "WELCOME"],
+        [104, "Ana", "East", 40, null],
+        [105, "Dan", "South", 150, "SAVE10"]
+      ]
+    },
+    {
+      "name": "regions",
+      "excelRange": "G1:H4",
+      "columns": ["region", "manager"],
+      "rows": [
+        ["North", "Lia"],
+        ["South", "Marco"],
+        ["East", "Nina"]
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "filter",
+      "task": "Filter rows",
+      "description": "Orders over 100",
+      "sql": {
+        "code": "SELECT order_id, customer, region, amount\nFROM orders\nWHERE amount > 100;",
+        "entry": "where"
+      },
+      "excel": {
+        "code": "=FILTER(A2:D6, D2:D6>100)",
+        "entry": "filter"
+      },
+      "result": {
+        "columns": ["order_id", "customer", "region", "amount"],
+        "rows": [
+          [101, "Ana", "North", 250],
+          [103, "Carla", "North", 120],
+          [105, "Dan", "South", 150]
+        ]
+      },
+      "note": "FILTER needs Microsoft 365 or Excel 2021 and later. In older versions, use Data → Filter."
+    },
+    {
+      "id": "sort",
+      "task": "Sort rows",
+      "description": "All orders, largest amount first",
+      "sql": {
+        "code": "SELECT order_id, customer, region, amount\nFROM orders\nORDER BY amount DESC;",
+        "entry": "order-by"
+      },
+      "excel": {
+        "code": "=SORT(A2:D6, 4, -1)",
+        "entry": "sort"
+      },
+      "result": {
+        "columns": ["order_id", "customer", "region", "amount"],
+        "rows": [
+          [101, "Ana", "North", 250],
+          [105, "Dan", "South", 150],
+          [103, "Carla", "North", 120],
+          [102, "Ben", "South", 80],
+          [104, "Ana", "East", 40]
+        ]
+      },
+      "note": "SORT needs Microsoft 365 or Excel 2021 and later. In older versions, use Data → Sort."
+    },
+    {
+      "id": "lookup-join",
+      "task": "Look up values from another table",
+      "description": "Add each region's manager to the orders",
+      "sql": {
+        "code": "SELECT o.order_id, o.region, r.manager\nFROM orders o\nLEFT JOIN regions r ON o.region = r.region;",
+        "entry": "left-join"
+      },
+      "excel": {
+        "code": "=XLOOKUP(C2, G2:G4, H2:H4)",
+        "entry": "xlookup"
+      },
+      "result": {
+        "columns": ["order_id", "region", "manager"],
+        "rows": [
+          [101, "North", "Lia"],
+          [102, "South", "Marco"],
+          [103, "North", "Lia"],
+          [104, "East", "Nina"],
+          [105, "South", "Marco"]
+        ]
+      },
+      "note": "In Excel, enter the formula in F2 and fill it down. Without XLOOKUP, use =VLOOKUP(C2, G2:H4, 2, FALSE)."
+    },
+    {
+      "id": "total-by-category",
+      "task": "Total by category",
+      "description": "Sales total for each region",
+      "sql": {
+        "code": "SELECT region, SUM(amount) AS total\nFROM orders\nGROUP BY region;",
+        "entry": "group-by"
+      },
+      "excel": {
+        "code": "=SUMIF(C2:C6, \"North\", D2:D6)",
+        "entry": "sumif"
+      },
+      "result": {
+        "columns": ["region", "total"],
+        "rows": [
+          ["North", 370],
+          ["South", 230],
+          ["East", 40]
+        ]
+      },
+      "note": "SQL returns every region at once. SUMIF gives one region per formula (370 for North), so repeat it for each region, or use a PivotTable."
+    },
+    {
+      "id": "count-matching",
+      "task": "Count rows that match",
+      "description": "How many orders came from the North?",
+      "sql": {
+        "code": "SELECT COUNT(*) AS north_orders\nFROM orders\nWHERE region = 'North';",
+        "entry": "count"
+      },
+      "excel": {
+        "code": "=COUNTIF(C2:C6, \"North\")",
+        "entry": "countif"
+      },
+      "result": {
+        "columns": ["north_orders"],
+        "rows": [[2]]
+      }
+    },
+    {
+      "id": "average",
+      "task": "Average",
+      "description": "The average order amount",
+      "sql": {
+        "code": "SELECT AVG(amount) AS avg_amount FROM orders;",
+        "entry": "avg"
+      },
+      "excel": {
+        "code": "=AVERAGE(D2:D6)",
+        "entry": "average"
+      },
+      "result": {
+        "columns": ["avg_amount"],
+        "rows": [[128]]
+      }
+    },
+    {
+      "id": "count-unique",
+      "task": "Count unique values",
+      "description": "How many different customers ordered?",
+      "sql": {
+        "code": "SELECT COUNT(DISTINCT customer) AS customers\nFROM orders;",
+        "entry": "distinct"
+      },
+      "excel": {
+        "code": "=COUNTA(UNIQUE(B2:B6))",
+        "entry": "unique"
+      },
+      "result": {
+        "columns": ["customers"],
+        "rows": [[4]]
+      },
+      "note": "Ana ordered twice but counts once. UNIQUE needs Microsoft 365 or Excel 2021 and later."
+    },
+    {
+      "id": "unique-list",
+      "task": "List unique values",
+      "description": "Each region, listed once",
+      "sql": {
+        "code": "SELECT DISTINCT region FROM orders;",
+        "entry": "distinct"
+      },
+      "excel": {
+        "code": "=UNIQUE(C2:C6)",
+        "entry": "unique"
+      },
+      "result": {
+        "columns": ["region"],
+        "rows": [["North"], ["South"], ["East"]]
+      },
+      "note": "In older Excel versions, copy the column and use Data → Remove Duplicates."
+    },
+    {
+      "id": "if-then",
+      "task": "If-then labels",
+      "description": "Label orders of 150 or more as Large, the rest as Small",
+      "sql": {
+        "code": "SELECT order_id, amount,\n  CASE WHEN amount >= 150 THEN 'Large' ELSE 'Small' END AS size\nFROM orders;",
+        "entry": "case-when"
+      },
+      "excel": {
+        "code": "=IF(D2>=150, \"Large\", \"Small\")",
+        "entry": "if"
+      },
+      "result": {
+        "columns": ["order_id", "amount", "size"],
+        "rows": [
+          [101, 250, "Large"],
+          [102, 80, "Small"],
+          [103, 120, "Small"],
+          [104, 40, "Small"],
+          [105, 150, "Large"]
+        ]
+      },
+      "note": "In Excel, enter the formula in F2 and fill it down."
+    },
+    {
+      "id": "count-missing",
+      "task": "Count missing values",
+      "description": "How many orders didn't use a coupon?",
+      "sql": {
+        "code": "SELECT COUNT(*) AS no_coupon\nFROM orders\nWHERE coupon IS NULL;",
+        "entry": "is-null"
+      },
+      "excel": {
+        "code": "=COUNTBLANK(E2:E6)",
+        "entry": "countblank"
+      },
+      "result": {
+        "columns": ["no_coupon"],
+        "rows": [[2]]
+      }
+    },
+    {
+      "id": "fill-missing",
+      "task": "Fill in missing values",
+      "description": "Show \"none\" where no coupon was used",
+      "sql": {
+        "code": "SELECT order_id, COALESCE(coupon, 'none') AS coupon\nFROM orders;",
+        "entry": "coalesce"
+      },
+      "excel": {
+        "code": "=IF(E2=\"\", \"none\", E2)",
+        "entry": "if"
+      },
+      "result": {
+        "columns": ["order_id", "coupon"],
+        "rows": [
+          [101, "SAVE10"],
+          [102, "none"],
+          [103, "WELCOME"],
+          [104, "none"],
+          [105, "SAVE10"]
+        ]
+      },
+      "note": "In Excel, enter the formula in F2 and fill it down."
+    },
+    {
+      "id": "combine-text",
+      "task": "Combine text",
+      "description": "Each customer with their region, like \"Ana (North)\"",
+      "sql": {
+        "code": "SELECT CONCAT(customer, ' (', region, ')') AS label\nFROM orders;",
+        "entry": "concat"
+      },
+      "excel": {
+        "code": "=B2&\" (\"&C2&\")\"",
+        "entry": "concat"
+      },
+      "result": {
+        "columns": ["label"],
+        "rows": [["Ana (North)"], ["Ben (South)"], ["Carla (North)"], ["Ana (East)"], ["Dan (South)"]]
+      },
+      "note": "In Excel, enter the formula in F2 and fill it down. =CONCAT(B2, \" (\", C2, \")\") does the same in Excel 2019 and later."
+    }
+  ]
+}

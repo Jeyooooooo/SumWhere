@@ -61,7 +61,7 @@ export default function EntryCard({ entry, section, number, targeted }: Props) {
       </header>
 
       <div className="space-y-5 px-5 py-4">
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <div>
             <p className="max-w-prose text-[15px] leading-relaxed">{entry.summary}</p>
             {entry.availability && (
@@ -77,7 +77,7 @@ export default function EntryCard({ entry, section, number, targeted }: Props) {
           <h4 className="mb-3 font-display text-lg italic">
             Example: <span className="not-italic">{example.description}</span>
           </h4>
-          <div className="grid gap-3 xl:grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] xl:items-start">
+          <div className="grid grid-cols-1 gap-3 xl:grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] xl:items-start">
             <div>
               <StepLabel step={1}>Input</StepLabel>
               <div className="flex flex-wrap gap-4">
@@ -99,7 +99,7 @@ export default function EntryCard({ entry, section, number, targeted }: Props) {
         </section>
 
         {(entry.tips.length > 0 || entry.notes) && (
-          <div className="grid gap-4 border-t border-dashed border-line pt-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 border-t border-dashed border-line pt-4 md:grid-cols-2">
             {entry.tips.length > 0 && (
               <div>
                 <h4 className="mb-1.5 font-mono text-[11px] tracking-wider text-ink-soft uppercase">Tips</h4>

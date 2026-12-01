@@ -2,13 +2,13 @@ import { useMemo } from "react";
 import { useLocation, useSearchParams } from "react-router";
 import type { Section } from "../types";
 import { getEntries, groupByCategory } from "../utils/entries";
-import { pageTitle } from "../utils/pageTitle";
 import { searchEntries } from "../utils/search";
 import { sectionClass, sections } from "../utils/sections";
 import { useActiveEntry } from "../utils/useActiveEntry";
 import CategoryFilter from "./CategoryFilter";
 import EntryCard from "./EntryCard";
 import EntryIndex from "./EntryIndex";
+import PageMeta from "./PageMeta";
 import SearchBar from "./SearchBar";
 
 // Shared layout for the SQL and Excel pages.
@@ -53,9 +53,9 @@ export default function SectionPage({ section }: { section: Section }) {
 
   return (
     <div className={sectionClass(section)}>
-      <title>{pageTitle(info.title)}</title>
+      <PageMeta title={info.title} description={info.metaDescription} />
 
-      <header className="mb-6 grid gap-6 border-b-[1.5px] border-ink pb-6 lg:grid-cols-[1fr_minmax(0,26rem)] lg:items-end">
+      <header className="mb-6 grid grid-cols-1 gap-6 border-b-[1.5px] border-ink pb-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-end">
         <div>
           <p className="mb-2 font-mono text-xs tracking-wider text-section uppercase">
             {entries.length} entries · {categories.length} categories
@@ -102,7 +102,7 @@ export default function SectionPage({ section }: { section: Section }) {
         </nav>
       )}
 
-      <div className="grid gap-10 lg:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)]">
         <EntryIndex groups={groups} activeId={activeId ?? shown[0]?.id ?? null} />
 
         {shown.length === 0 ? (

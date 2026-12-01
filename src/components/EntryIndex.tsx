@@ -1,11 +1,10 @@
-import type { Entry } from "../types";
-
 interface Props {
-  groups: [string, Entry[]][];
+  /** Headings with the items under them. Entries work directly; so does anything with an id and name. */
+  groups: [string, { id: string; name: string }[]][];
   activeId: string | null;
 }
 
-/** Sticky list of every entry on the page, grouped by category. Wide screens only. */
+/** Sticky list of every entry (or task) on the page, grouped under headings. Wide screens only. */
 export default function EntryIndex({ groups, activeId }: Props) {
   return (
     <nav

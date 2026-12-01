@@ -68,7 +68,7 @@ export default function HomeSearch() {
       />
 
       {trimmed ? (
-        <div className="mt-4 grid gap-5 rounded-md border-[1.5px] border-ink bg-paper-2 p-4 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-5 rounded-md border-[1.5px] border-ink bg-paper-2 p-4 sm:grid-cols-2">
           {sectionList.map((section, i) => (
             <ResultColumn key={section} section={section} matches={results[i]} query={trimmed} />
           ))}

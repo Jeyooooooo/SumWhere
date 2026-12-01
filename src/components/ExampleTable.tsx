@@ -6,6 +6,8 @@ interface Props {
   spreadsheet?: boolean;
   /** Tint the table in the section color (used for results). */
   highlight?: boolean;
+  /** Spreadsheet only: zero-based index of the first column letter (6 = start at G). */
+  firstColumn?: number;
 }
 
 const columnLetter = (index: number) => String.fromCharCode(65 + index);
@@ -32,9 +34,9 @@ function CellValue({ value, spreadsheet }: { value: Cell; spreadsheet: boolean }
 const cellClass = "border border-line px-2.5 py-1 whitespace-pre";
 const markerClass = "border border-line bg-paper-3 px-1.5 py-0.5 text-center font-mono text-[11px] font-normal text-ink-soft";
 
-export default function ExampleTable({ table, spreadsheet = false, highlight = false }: Props) {
+export default function ExampleTable({ table, spreadsheet = false, highlight = false, firstColumn = 0 }: Props) {
   return (
-    <div className="max-w-full">
+    <div className="max-w-full min-w-0">
       {table.name && <p className="mb-1 font-mono text-xs text-ink-soft">{table.name}</p>}
       <div className="overflow-x-auto">
         <table
@@ -46,7 +48,7 @@ export default function ExampleTable({ table, spreadsheet = false, highlight = f
                 <th className={markerClass} />
                 {table.columns.map((_, i) => (
                   <th key={i} className={markerClass}>
-                    {columnLetter(i)}
+                    {columnLetter(firstColumn + i)}
                   </th>
                 ))}
               </tr>

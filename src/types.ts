@@ -27,6 +27,29 @@ export interface Example {
   resultTable: DataTable;
 }
 
+/** One side of a comparison: the code, and the id of the entry that explains it. */
+export interface CompareSide {
+  code: string;
+  entry: string;
+}
+
+/** A task done both ways, on the Compare page (src/data/compare.json). */
+export interface Comparison {
+  id: string;
+  task: string;
+  description: string;
+  sql: CompareSide;
+  excel: CompareSide;
+  result: DataTable;
+  note?: string;
+}
+
+export interface CompareData {
+  /** Shared sample data. `excelRange` says where each table sits in the sheet, e.g. "A1:E6". */
+  sampleTables: (DataTable & { name: string; excelRange: string })[];
+  comparisons: Comparison[];
+}
+
 export interface Entry {
   id: string;
   name: string;

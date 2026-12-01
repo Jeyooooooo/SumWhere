@@ -1,22 +1,19 @@
 import { Link, NavLink } from "react-router";
 import { config } from "../config";
-import type { Section } from "../types";
-import { sectionClass, sections } from "../utils/sections";
+import { sections } from "../utils/sections";
 import Logo from "./Logo";
 
 // Nav links look like spreadsheet sheet tabs sitting on the header's bottom line.
 const tabClass = ({ isActive }: { isActive: boolean }) =>
-  `-mb-[1.5px] flex items-center gap-2 rounded-t-md border-[1.5px] px-4 py-2 font-mono text-sm transition-colors ${
-    isActive
-      ? "border-ink border-b-paper bg-paper text-ink"
-      : "border-transparent text-ink-soft hover:text-ink"
+  `-mb-[1.5px] flex items-center gap-2 rounded-t-md border-[1.5px] px-3 py-2 font-mono text-sm transition-colors sm:px-4 ${
+    isActive ? "border-ink border-b-paper bg-paper text-ink" : "border-transparent text-ink-soft hover:text-ink"
   }`;
 
-function SheetTab({ section }: { section: Section }) {
+function SheetTab({ to, label, dotClass }: { to: string; label: string; dotClass: string }) {
   return (
-    <NavLink to={sections[section].path} className={tabClass}>
-      <span className={`${sectionClass(section)} size-2 rounded-full bg-section`} aria-hidden />
-      {sections[section].label}
+    <NavLink to={to} className={tabClass}>
+      <span className={`size-2 rounded-full ${dotClass}`} aria-hidden />
+      {label}
     </NavLink>
   );
 }
@@ -37,12 +34,13 @@ export default function Header() {
 
         <div className="flex items-end gap-4">
           <nav className="flex items-end gap-1" aria-label="Sections">
-            <SheetTab section="sql" />
-            <SheetTab section="excel" />
+            <SheetTab to={sections.sql.path} label={sections.sql.label} dotClass="bg-sql" />
+            <SheetTab to={sections.excel.path} label={sections.excel.label} dotClass="bg-excel" />
+            <SheetTab to="/compare" label="Compare" dotClass="bg-accent" />
           </nav>
           <a
             href={config.dataLensUrl}
-            className="mb-2.5 hidden rounded border-[1.5px] border-ink px-3 py-1 text-sm font-medium transition-colors hover:bg-ink hover:text-paper-2 sm:block"
+            className="mb-2.5 hidden rounded border-[1.5px] border-ink px-3 py-1 text-sm font-medium transition-colors hover:bg-ink hover:text-paper-2 md:block"
           >
             ← DataLens
           </a>

@@ -2,10 +2,10 @@ import { Link } from "react-router";
 import { config } from "../config";
 import HomeSearch from "../components/HomeSearch";
 import Logo from "../components/Logo";
+import PageMeta from "../components/PageMeta";
 import SumWhereDemo from "../components/SumWhereDemo";
 import type { Section } from "../types";
 import { getEntries, groupByCategory } from "../utils/entries";
-import { pageTitle } from "../utils/pageTitle";
 import { sectionClass, sections } from "../utils/sections";
 
 const sectionList: Section[] = ["sql", "excel"];
@@ -70,14 +70,14 @@ function Contents({ section }: { section: Section }) {
 export default function Home() {
   return (
     <>
-      <title>{pageTitle()}</title>
+      <PageMeta description={config.description} />
 
-      <section className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16 lg:py-4">
+      <section className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16 lg:py-4">
         <div>
           <p className="mb-4 font-mono text-xs tracking-wider text-ink-soft uppercase">
             <span className="text-accent">SUM</span> + WHERE · a pocket reference for data work
           </p>
-          <h1 className="font-display text-6xl font-semibold tracking-tight sm:text-7xl xl:text-8xl">
+          <h1 className="font-display text-5xl font-semibold tracking-tight min-[380px]:text-6xl sm:text-7xl xl:text-8xl">
             <Logo />
           </h1>
           <p className="mt-4 font-display text-2xl sm:text-3xl">{config.tagline}</p>
@@ -85,15 +85,25 @@ export default function Home() {
 
           <HomeSearch />
 
-          <div className="mt-8 grid max-w-2xl gap-5 sm:grid-cols-2">
+          <div className="mt-8 grid max-w-2xl grid-cols-1 gap-5 sm:grid-cols-2">
             {sectionList.map((section) => (
               <SectionTile key={section} section={section} />
             ))}
           </div>
 
+          <p className="mt-5 max-w-2xl text-sm text-ink-soft">
+            Know one already?{" "}
+            <Link
+              to="/compare"
+              className="font-semibold text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-current"
+            >
+              Compare SQL and Excel side by side →
+            </Link>
+          </p>
+
           <a
             href={config.dataLensUrl}
-            className="mt-7 inline-block font-mono text-sm text-ink-soft underline decoration-line underline-offset-4 transition-colors hover:text-accent hover:decoration-current"
+            className="mt-6 inline-block font-mono text-sm text-ink-soft underline decoration-line underline-offset-4 transition-colors hover:text-accent hover:decoration-current"
           >
             ← Back to DataLens
           </a>
@@ -107,7 +117,7 @@ export default function Home() {
           What's inside
           <span className="h-px flex-1 bg-line" aria-hidden />
         </h2>
-        <div className="grid gap-10 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
           {sectionList.map((section) => (
             <Contents key={section} section={section} />
           ))}

@@ -5,6 +5,7 @@ import ScrollManager from "./components/ScrollManager.tsx";
 import Home from "./pages/Home.tsx";
 import SqlPage from "./pages/SqlPage.tsx";
 import ExcelPage from "./pages/ExcelPage.tsx";
+import ComparePage from "./pages/ComparePage.tsx";
 import NotFound from "./pages/NotFound.tsx";
 
 export default function App() {
@@ -20,6 +21,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/sql" element={<SqlPage />} />
           <Route path="/excel" element={<ExcelPage />} />
+          <Route path="/compare" element={<ComparePage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

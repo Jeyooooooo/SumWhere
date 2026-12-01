@@ -7,6 +7,13 @@
     <!-- {{...}} placeholders are filled from src/config.ts by vite.config.ts -->
     <title>{{siteName}}: {{tagline}}</title>
     <meta name="description" content="{{description}}" />
+
+    <!-- Link previews when the site is shared (Slack, LinkedIn, Facebook, X, etc.) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="{{siteName}}" />
+    <meta property="og:title" content="{{siteName}}: {{tagline}}" />
+    <meta property="og:description" content="{{description}}" />
+    <meta name="twitter:card" content="summary" />
   </head>
   <body>
     <div id="root"></div>

@@ -8,7 +8,7 @@ export const config = {
     "A searchable cheat sheet of SQL queries and Excel formulas, each explained in plain language with a small worked example.",
 
   // TODO: replace with the real DataLens URL.
-  dataLensUrl: "https://example.com",
+  dataLensUrl: "https://datalens-dun.vercel.app/",
   // TODO: confirm this is the right GitHub profile.
   githubUrl: "https://github.com/jeyooooooo",
 
